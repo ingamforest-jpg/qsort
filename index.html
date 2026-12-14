@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Q 분류 설문</title>
+<meta name="claude:search" content="Q방법론(Q methodology) 설문 플랫폼. 연구자가 진술문, 강제분포표, 안내문, 후속 질문을 설계하면 설문별 링크와 QR 코드가 만들어지고, 응답자는 휴대폰에서 카드를 동의·중립·비동의로 나눈 뒤 분포표에 배치합니다. 응답 목록과 CSV·PQMethod 내보내기가 있는 연구자 화면을 포함합니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/*
+VOICE: 조용하고 정돈된 연구 도구. 응답자에게는 친절하게, 연구자에게는 표처럼 명료하게.
+IDEA: 책상 위에 진술문 카드를 늘어놓고 피라미드 모양 분류판에 끼워 넣는 실제 Q-분류 키트.
+PICTURE: 분류판 자체(색으로 비동의-중립-동의가 이어지는 열)와 그 위의 종이 카드.
+COLOUR and TYPE: 흰 종이 카드, 짙은 남색 잉크, 비동의 주홍 · 중립 회색 · 동의 파랑. Pretendard 한 가족.
+LAYOUT: 한 열 흐름. 응답자 화면은 위에 안내, 가운데 분류판, 아래 고정된 선택 카드 패널.
+*/
+:root{color-scheme:light;--bg:#eef1f5;--paper:#ffffff;--ink:#18202e;--mute:#5d6878;--line:#d5dbe4;--acc:#1f5fa8;--neg:#c4472f;--neu:#7d8794;--pos:#1f5fa8;--negBg:#fbe9e5;--neuBg:#eceff3;--posBg:#e3eefb;--ok:#1b7f4d;--warn:#a04a00;--accInk:#fff;--sh:0 1px 2px rgba(20,30,50,.08),0 4px 14px rgba(20,30,50,.06)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#12161d;--paper:#1c222c;--ink:#e8ecf2;--mute:#9aa6b6;--line:#2f3846;--acc:#6fa8ec;--neg:#ef7a62;--neu:#9aa4b1;--pos:#6fa8ec;--negBg:#3a2420;--neuBg:#262c36;--accInk:#0d1a2b;--posBg:#1c2c42;--ok:#5cc98f;--warn:#f0a35c}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#12161d;--paper:#1c222c;--ink:#e8ecf2;--mute:#9aa6b6;--line:#2f3846;--acc:#6fa8ec;--neg:#ef7a62;--neu:#9aa4b1;--pos:#6fa8ec;--negBg:#3a2420;--neuBg:#262c36;--accInk:#0d1a2b;--posBg:#1c2c42;--ok:#5cc98f;--warn:#f0a35c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1{font-size:clamp(24px,5vw,34px);line-height:1.2;margin:0 0 8px;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:20px;line-height:1.3;margin:0 0 10px}
+h3{font-size:16px;margin:0 0 6px}
+p{margin:0 0 10px}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 120px}
+.wide{max-width:1180px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--sh);margin-bottom:14px}
+.mute{color:var(--mute)}.small{font-size:14px}.tiny{font-size:13px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sp{flex:1}
+button,.btn{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--accInk);font-weight:600}
+button.danger{color:var(--neg);border-color:color-mix(in srgb,var(--neg) 40%,var(--line))}
+button.ghost{border-color:transparent;background:transparent}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.qc:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 55%,transparent);outline-offset:2px}
+label.f{display:block;margin:0 0 14px}
+label.f>span{display:block;font-weight:600;font-size:14px;margin-bottom:5px}
+input[type=text],input[type=number],input[type=password],textarea,select{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+textarea{min-height:90px;resize:vertical;line-height:1.5}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:var(--acc);flex:none}
+.chk{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:8px 0;cursor:pointer}
+.err{color:var(--neg);font-size:14px;min-height:1.4em}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--neuBg);color:var(--mute);white-space:nowrap}
+.pill.open{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:10px;font-size:15px;z-index:50;max-width:90vw;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.steps{display:flex;gap:6px;margin:0 0 14px}.steps i{flex:1;height:4px;border-radius:4px;background:var(--line)}.steps i.on{background:var(--acc)}
+.spin{display:grid;place-items:center;min-height:50vh;color:var(--mute)}
+
+/* 사전 분류 */
+.pcard{background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);padding:28px 22px;min-height:190px;display:flex;flex-direction:column;justify-content:center;font-size:19px;line-height:1.55;position:relative}
+.pcard .no{position:absolute;top:12px;left:16px;font-size:13px;color:var(--mute);font-weight:600}
+.pbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.pbtns button{min-height:64px;flex-direction:column;gap:0;font-weight:700;font-size:16px}
+.pbtns small{font-weight:500;font-size:12px;opacity:.85}
+.b-neg{background:var(--negBg);border-color:color-mix(in srgb,var(--neg) 35%,transparent);color:var(--neg)}
+.b-neu{background:var(--neuBg);color:var(--ink)}
+.b-pos{background:var(--posBg);border-color:color-mix(in srgb,var(--pos) 35%,transparent);color:var(--pos)}
+
+/* 분류판 */
+.cond{background:var(--paper);border-left:4px solid var(--acc);padding:10px 14px;border-radius:0 10px 10px 0;margin-bottom:12px;font-weight:600}
+.tray{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:12px}
+.tabs{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.tabs button{min-height:38px;font-size:14px;padding:0 12px}
+.tabs button.on{font-weight:700;box-shadow:inset 0 -3px 0 currentColor}
+.tlist{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x proximity}
+.tlist .qc{flex:0 0 150px;scroll-snap-align:start;min-height:96px}
+.board{overflow-x:auto;padding-bottom:6px}
+.cols{display:flex;gap:6px;min-width:max-content;align-items:flex-start}
+.col{width:118px;flex:none;border-radius:12px;padding:6px;background:var(--paper);border:1px solid var(--line);cursor:pointer;transition:box-shadow .15s}
+.col.target{box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 45%,transparent)}
+.col.full .ch{opacity:.9}
+.ch{text-align:center;border-radius:8px;padding:4px 0;margin-bottom:6px;color:#fff;font-weight:800;font-size:17px;line-height:1.2}
+.ch small{display:block;font-weight:600;font-size:11px;opacity:.9}
+.slot{border:1.5px dashed var(--line);border-radius:8px;height:78px;margin-bottom:5px}
+.qc{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:6px 8px;font-size:13px;line-height:1.4;cursor:pointer;user-select:none;-webkit-user-select:none;position:relative;box-shadow:0 1px 2px rgba(0,0,0,.06);text-align:left;color:var(--ink);font-family:inherit}
+.col .qc{height:78px;margin-bottom:5px;overflow:hidden}
+.qc b{font-size:11px;color:var(--mute);display:block}
+.qc .tx{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tlist .qc .tx{-webkit-line-clamp:4}
+.qc{-webkit-touch-callout:none}
+.qc.lifted{opacity:.3}
+.dragghost{position:fixed!important;left:0;top:0;z-index:60;pointer-events:none;margin:0!important;box-shadow:0 12px 28px rgba(0,0,0,.25)!important;transition:none}
+.qc.sel{outline:3px solid var(--acc);outline-offset:1px;background:color-mix(in srgb,var(--acc) 8%,var(--paper))}
+.qc.k-D{border-left:4px solid var(--neg)}.qc.k-N{border-left:4px solid var(--neu)}.qc.k-A{border-left:4px solid var(--pos)}
+.dock{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.08);padding:10px 16px calc(10px + env(safe-area-inset-bottom));z-index:20}
+.dock .in{max-width:860px;margin:0 auto}
+.dock .seltx{font-size:15px;line-height:1.45;max-height:4.5em;overflow:auto;margin-bottom:8px}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@media (prefers-reduced-motion:reduce){.shake{animation:none}*{transition:none!important}}
+
+/* 연구자 */
+.top{background:var(--paper);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+.top .in{max-width:1180px;margin:0 auto;padding:8px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.brand{font-weight:800;font-size:17px;display:flex;align-items:center;gap:8px}
+.slist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}
+.study h3{font-size:17px}
+.study .meta{font-size:13px;color:var(--mute);margin-bottom:10px}
+.study .acts{display:flex;gap:6px;flex-wrap:wrap}
+.study .acts button{min-height:40px;font-size:14px;padding:0 12px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:0 16px}
+.dist{display:flex;gap:4px;overflow-x:auto;padding:4px 0 8px}
+.dcol{width:58px;flex:none;text-align:center}
+.dcol input{text-align:center;padding:8px 2px}
+.dcol .v{font-weight:800;font-size:15px;color:#fff;border-radius:6px;margin-bottom:4px;padding:2px 0}
+.dbox{height:14px;border-radius:3px;margin:3px 4px 0;opacity:.85}
+.qrow{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--bg)}
+.qrow .grid2{gap:0 10px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+.tbl th{font-size:13px;color:var(--mute);font-weight:600;white-space:nowrap}
+.tbl td.mono{font-family:ui-monospace,monospace;white-space:nowrap;font-size:12px}
+.tbl td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.modal{position:fixed;inset:0;background:rgba(10,15,25,.5);display:grid;place-items:center;z-index:40;padding:16px}
+.modal .card{max-width:520px;width:100%;max-height:92vh;overflow:auto;margin:0}
+.qrbox{display:grid;place-items:center;padding:12px;background:#fff;border-radius:12px;margin:10px 0}
+.qrbox img,.qrbox canvas{max-width:100%;height:auto}
+.link{font-size:14px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;word-break:break-all;user-select:all}
+.pvbar{position:sticky;top:0;z-index:50}
+.demo.pvbar button{min-height:34px;padding:4px 14px;background:#fff;color:#18202e;font-weight:700}
+.demo{background:#18202e;color:#fff;font-size:13px;padding:6px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
+.demo button{min-height:32px;font-size:13px;padding:0 10px;background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+.demo button.on{background:#fff;color:#18202e}
+/* AI 해석 */
+.aiout h2{font-size:19px;margin:18px 0 8px}.aiout h3{font-size:16px;margin:14px 0 6px}.aiout h4{font-size:15px;margin:12px 0 4px}
+.aiout p{margin:0 0 10px}.aiout ul{margin:0 0 10px;padding-left:20px}.aiout li{margin-bottom:4px}
+.aisec{border-top:5px solid var(--acc)}
+/* 이미지 문항 */
+.qi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;pointer-events:none;background:var(--neuBg)}
+.qc.im{padding:0;overflow:hidden}
+.qc.im b{position:absolute;top:3px;left:3px;z-index:1;background:rgba(15,20,30,.72);color:#fff;border-radius:6px;padding:0 5px;font-size:11px;line-height:17px}
+.qc.im .cap{position:absolute;left:0;right:0;bottom:0;z-index:1;background:linear-gradient(transparent,rgba(10,15,25,.8));color:#fff;font-size:11px;line-height:1.3;padding:12px 5px 3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.qc.im.k-D,.qc.im.k-N,.qc.im.k-A{border-left-width:5px}
+.imgmode .col .qc,.imgmode .slot{height:96px}
+.viewsw{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:none}
+.viewsw button{border:0;border-radius:0;min-height:34px;padding:4px 12px;font-size:13px;background:var(--paper);color:var(--ink);box-shadow:none}
+.viewsw button.on{background:var(--acc);color:#fff}
+.boardbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.rothint{font-size:12px;color:var(--mute)}
+.board.fit{overflow:visible}
+.board.fit .cols{display:grid;grid-template-columns:repeat(var(--nc),minmax(0,1fr));gap:4px;min-width:0}
+.board.fit .col{width:auto;padding:3px;border-radius:9px}
+.board.fit .ch{font-size:14px;padding:2px 0;margin-bottom:3px;border-radius:6px}
+.board.fit .ch small{font-size:10px}
+.board.fit .col .qc,.board.fit .slot{height:var(--sh);margin-bottom:3px}
+.board.fit .slot{border-radius:6px}
+.board.fit .col .qc{padding:3px 4px 0;font-size:var(--fs);line-height:var(--lh);border-radius:6px;word-break:break-all;display:block;overflow:hidden}
+.board.fit .col .qc b{display:inline;font-size:.85em;line-height:1;margin-right:3px}
+.board.fit .col .qc .tx{display:inline;-webkit-line-clamp:unset}
+.board.fit.tiny .col .qc{padding:3px 2px 0;letter-spacing:-.5px;border-left-width:3px}
+.board.fit.tiny .col .qc b{display:none}
+.board.fit .col .qc.im{padding:0}
+.board.fit .col .qc.im .cap{display:none}
+.board.fit .col .qc.im b{font-size:9px;line-height:14px;padding:0 3px;top:2px;left:2px;color:#fff;text-align:left}
+.fitmode .tray{padding:8px;margin-bottom:8px}
+.fitmode .tlist .qc{flex:0 0 104px;min-height:64px;font-size:12px}
+.fitmode .tlist .qc .tx{-webkit-line-clamp:3}
+.fitmode.imgmode .tlist .qc{flex-basis:84px;height:84px}
+.fitcond{font-size:13px;color:var(--mute);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:900px){
+.fitmode .sortarea.two{display:grid;grid-template-columns:236px minmax(0,1fr);gap:12px;align-items:start}
+.fitmode .sortarea.two .tray{position:sticky;top:8px;margin:0;max-height:calc(100vh - 140px);display:flex;flex-direction:column}
+.fitmode .sortarea.two .tlist{flex-wrap:wrap;overflow-x:hidden;overflow-y:auto;align-content:flex-start;scroll-snap-type:none}
+.fitmode .sortarea.two .tlist .qc{flex:0 0 calc(50% - 4px);min-height:78px}
+.fitmode.imgmode .sortarea.two .tlist .qc{height:auto;aspect-ratio:4/5}
+}
+.imgmode .tlist .qc{flex-basis:128px;height:128px;min-height:0}
+.pimg{display:block;width:100%;max-height:52vh;object-fit:contain;border-radius:10px;background:var(--neuBg);cursor:zoom-in}
+.pcard.hasimg{padding:34px 14px 14px;min-height:0;font-size:16px}
+.pcard.hasimg .pc{margin-top:8px;text-align:center}
+.zoomhint{font-size:12px;color:var(--mute);text-align:center;margin-top:6px}
+.selimg{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.selimg img{width:64px;height:64px;object-fit:cover;border-radius:8px;flex:none;cursor:zoom-in;background:var(--neuBg)}
+.selimg .t{flex:1;font-size:14px;line-height:1.4;max-height:4.2em;overflow:auto}
+.lb{position:fixed;inset:0;z-index:80;background:#05080e;display:flex;flex-direction:column;color:#fff}
+.lb .bar{display:flex;align-items:center;gap:8px;padding:8px 10px calc(8px);padding-top:calc(8px + env(safe-area-inset-top))}
+.lb .bar button{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff}
+.lb .stage{flex:1;min-height:0;overflow:auto;display:grid;place-items:center;touch-action:pan-x pan-y pinch-zoom;padding:6px}
+.lb .stage img{max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in}
+.lb .stage.z{place-items:start}
+.lb .stage.z img{max-width:none;max-height:none;width:220%;cursor:zoom-out}
+.lb .lcap{padding:8px 14px calc(12px + env(safe-area-inset-bottom));font-size:15px;text-align:center}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:0 0 12px;padding:0;list-style:none}
+.thumbs li{position:relative;aspect-ratio:1;border-radius:9px;overflow:hidden;border:1px solid var(--line);background:var(--neuBg)}
+.thumbs li img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
+.thumbs li b{position:absolute;top:3px;left:3px;background:rgba(15,20,30,.72);color:#fff;border-radius:6px;padding:0 5px;font-size:11px;line-height:17px}
+.thumbs li span{position:absolute;left:0;right:0;bottom:0;background:rgba(10,15,25,.72);color:#fff;font-size:11px;line-height:1.3;padding:2px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tthumb{width:44px;height:44px;object-fit:cover;border-radius:6px;vertical-align:middle;margin-right:6px;cursor:zoom-in;background:var(--neuBg)}
+.broken{background:repeating-linear-gradient(45deg,var(--neuBg) 0 8px,var(--bg) 8px 16px)!important}
+.imgbox{border:1px dashed var(--line);border-radius:12px;padding:12px;margin:0 0 14px;background:var(--bg)}
+@media(max-width:600px){.imgmode .col .qc,.imgmode .slot{height:88px}.imgmode .tlist .qc{flex-basis:112px;height:112px}}
+@media(max-width:600px){.wrap{padding:14px 12px 130px}.card{padding:14px}.col{width:104px}.tbl{font-size:13px}}
+</style>
+</head>
+<body>
+<script type="application/json" id="boot">{"studyId":"","admin":false,"appUrl":"","api":"https://script.google.com/macros/s/AKfycbz6egYUlKxKVkaLBkrwh8jDlGx1VBNPAeMwHBxxJmGAmUZFdG2hRwoImHZYV2Nex-A/exec"}</script>
+<div id="demo"></div>
+<div id="app"><div class="spin">불러오는 중…</div></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+/* ================= 공통 ================= */
+let BOOT = {studyId:'', admin:false, appUrl:''};
+let DEMO = false;
+try { BOOT = Object.assign(BOOT, JSON.parse(document.getElementById('boot').textContent)); }
+catch (e) { DEMO = true; }
+if (BOOT.api) { DEMO = false; BOOT.admin = false; BOOT.studyId = String(new URLSearchParams(location.search).get('s') || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 20); }
+const $app = document.getElementById('app');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nl = s => esc(s).replace(/\n/g, '<br>');
+const sgn = v => (v > 0 ? '+' : '') + v;
+const rnd = n => { const a = 'abcdefghjkmnpqrstuvwxyz23456789'; let o = ''; const b = new Uint8Array(n); (crypto || window.msCrypto).getRandomValues(b); for (const x of b) o += a[x % a.length]; return o; };
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+let toastT;
+function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
+function colColor(v, max) {
+  const neu = [125, 135, 148], neg = [196, 71, 47], pos = [31, 95, 168];
+  if (v === 0 || !max) return 'rgb(' + neu + ')';
+  const t = 0.45 + 0.55 * Math.abs(v) / max, b = v < 0 ? neg : pos;
+  return 'rgb(' + b.map((c, i) => Math.round(c * t + neu[i] * (1 - t))).join(',') + ')';
+}
+/* 이미지 문항: 구글 드라이브 공유 링크를 바로 보이는 이미지 주소로 바꿈 */
+function driveId(u) {
+  const m = String(u || '').match(/drive\.google\.com\/(?:file\/d\/|open\?(?:.*&)?id=|uc\?(?:.*&)?id=|thumbnail\?(?:.*&)?id=)([\w-]{20,})/) || String(u || '').match(/lh3\.googleusercontent\.com\/d\/([\w-]{20,})/);
+  return m ? m[1] : '';
+}
+function imgURL(u, w) { const id = driveId(u); return id ? 'https:\/\/lh3.googleusercontent.com/d/' + id + '=w' + (w || 800) : String(u || ''); }
+const isImg = (s, i) => !!(s.images && s.images[i]);
+function prepStudy(s) { // 설명이 없는 이미지 문항에 표시용 이름("이미지 3")을 붙임. 원래 설명은 caps에 보관
+  s.images = Array.isArray(s.images) ? s.images : [];
+  s.caps = s.statements.slice();
+  s.statements = s.statements.map((t, i) => t || (s.images[i] ? '이미지 ' + (i + 1) : t));
+  return s;
+}
+const imgTag = (s, i, w, cls, zoom) => `<img class="${cls || ''}" src="${esc(imgURL(s.images[i], w))}" alt="${esc(s.statements[i])}" loading="lazy" draggable="false" referrerpolicy="no-referrer"${zoom ? ` data-zoom="${i}"` : ''}>`;
+let LB_STUDY = null;
+function lightbox(s, i) {
+  const m = document.createElement('div'); m.className = 'lb'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
+  const cap = s.showCaptions !== false && s.caps && s.caps[i] ? s.caps[i] : '';
+  m.innerHTML = `<div class="bar"><b>#${i + 1}</b><span class="sp tiny" style="opacity:.75">사진을 누르면 확대·축소됩니다</span><button id="lbx" aria-label="닫기">✕ 닫기</button></div>
+    <div class="stage"><img src="${esc(imgURL(s.images[i], 1600))}" alt="${esc(s.statements[i])}" referrerpolicy="no-referrer" draggable="false"></div>${cap ? `<div class="lcap">${esc(cap)}</div>` : ''}`;
+  document.body.appendChild(m);
+  const close = () => { m.remove(); removeEventListener('keydown', key); };
+  const key = e => { if (e.key === 'Escape') close(); };
+  addEventListener('keydown', key);
+  m.querySelector('#lbx').onclick = close;
+  const st = m.querySelector('.stage');
+  st.onclick = e => { if (e.target === st) return close(); st.classList.toggle('z'); };
+  m.querySelector('#lbx').focus();
+}
+document.addEventListener('click', e => { const z = e.target.closest && e.target.closest('[data-zoom]'); if (z && LB_STUDY) { e.preventDefault(); e.stopPropagation(); lightbox(LB_STUDY, +z.dataset.zoom); } }, true);
+document.addEventListener('error', e => { const t = e.target; if (t && t.tagName === 'IMG' && t.parentNode) t.parentNode.classList.add('broken'); }, true);
+function fmtDate(iso) { if (!iso) return ''; const d = new Date(iso); const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; }
+
+/* ================= 서버 호출 (데모에서는 이 브라우저에 저장) ================= */
+function api(fn, ...args) {
+  if (BOOT.api) return fetch(BOOT.api, { method: 'POST', body: JSON.stringify({ fn, args }) })
+    .then(r => r.json()).then(j => { if (!j || j.__err) throw new Error((j && j.__err) || '서버 응답이 올바르지 않습니다.'); return j.result; });
+  if (!DEMO) return new Promise((res, rej) => {
+    google.script.run.withSuccessHandler(res).withFailureHandler(e => rej(new Error(String(e && e.message || e).replace(/^Error:\s*/, '')))) [fn](...args);
+  });
+  return new Promise((res, rej) => setTimeout(() => { try { res(mock[fn](...args)); } catch (e) { rej(e); } }, 120));
+}
+const MK = 'qdemo_db2';
+const mdb = () => store.get(MK) || seedDemo();
+const msave = d => store.set(MK, d);
+function seedDemo() {
+  const st = ['나는 이 정책이 지역 주민에게 실질적인 도움이 된다고 생각한다.','정책의 효과보다 홍보가 더 앞서 있다.','예산이 투명하게 쓰이고 있다고 믿는다.','전문가의 의견이 충분히 반영되었다.','주민 참여 절차가 형식적이다.','장기적으로 지역 경제에 긍정적인 영향을 줄 것이다.','청년층에게 특히 필요한 정책이다.','다른 지역의 성공 사례를 그대로 따라 했다.','정책 정보를 쉽게 찾을 수 있다.','시행 과정에서 불편을 겪은 적이 있다.','정책 담당자들이 현장의 목소리를 듣는다.','이 정책은 선거를 의식한 것이다.','환경에 미치는 영향이 충분히 고려되었다.','정책의 목표가 분명하다.','계속 유지되어야 한다고 생각한다.','다른 정책에 예산을 쓰는 편이 낫다.'];
+  const d = { studies: [{ id: 'demo01', status: 'open', created: new Date().toISOString(), updated: new Date().toISOString(),
+    title: '지역 상생 정책에 대한 인식 (예시)', intro: '이 설문은 지역 상생 정책에 대한 여러분의 생각을 알아보기 위한 연구입니다.\n응답은 익명으로 처리되며 연구 목적으로만 사용됩니다. 약 15분이 걸립니다.',
+    consent: true, consentText: '연구 안내를 읽었고 참여에 동의합니다.', condition: '나는 지역 상생 정책에 대해 어떻게 생각하는가?', statements: st,
+    grid: [{v:-3,n:1},{v:-2,n:2},{v:-1,n:3},{v:0,n:4},{v:1,n:3},{v:2,n:2},{v:3,n:1}], leftLabel: '가장 동의하지 않음', rightLabel: '가장 동의함',
+    presort: false, shuffle: true, extremeReasons: true, reasonsRequired: false,
+    questions: [{id:'q1',label:'이 정책을 직접 경험해 본 적이 있나요?',type:'choice',options:['예','아니오'],required:true,section:'post'},
+      {id:'q2',label:'성별',type:'choice',options:['여성','남성','응답하지 않음'],required:false,section:'demo'},
+      {id:'q3',label:'연령대',type:'choice',options:['20대 이하','30대','40대','50대','60대 이상'],required:false,section:'demo'}],
+    thanks: '소중한 응답 감사합니다.' }], responses: { demo01: [] }, pw: null };
+  msave(d); return d;
+}
+const mock = {
+  getStudyPublic(id) { const s = mdb().studies.find(x => x.id === id && x.status !== 'deleted'); if (!s) return { error: 'notfound' }; if (s.status !== 'open') return { error: 'closed', title: s.title }; return { study: s }; },
+  submitResponse(id, p) { const d = mdb(); (d.responses[id] = d.responses[id] || []); if (!d.responses[id].some(r => r.rid === p.rid)) d.responses[id].push(Object.assign({}, p, { submitted: new Date().toISOString() })); msave(d); return { ok: true, rid: p.rid }; },
+  adminStatus() { return { hasPassword: !!mdb().pw }; },
+  adminSetup(pw) { if (!pw || pw.length < 6) throw new Error('비밀번호는 6자 이상이어야 합니다.'); const d = mdb(); d.pw = pw; msave(d); return { token: 'demo' }; },
+  adminLogin(pw) { if (mdb().pw !== pw) throw new Error('비밀번호가 맞지 않습니다.'); return { token: 'demo' }; },
+  listStudies() { const d = mdb(); return d.studies.filter(s => s.status !== 'deleted').map(s => ({ id: s.id, title: s.title, status: s.status, created: s.created, updated: s.updated, nStatements: s.statements.length, responses: (d.responses[s.id] || []).length })).reverse(); },
+  getStudyAdmin(t, id) { const d = mdb(); const s = d.studies.find(x => x.id === id); return Object.assign({}, s, { responses: (d.responses[id] || []).length }); },
+  saveStudy(t, cfg) { const d = mdb(); const now = new Date().toISOString(); if (cfg.id) { const i = d.studies.findIndex(s => s.id === cfg.id); d.studies[i] = Object.assign({}, d.studies[i], cfg, { updated: now }); } else { cfg = Object.assign({}, cfg, { id: rnd(6), status: 'open', created: now, updated: now }); d.studies.push(cfg); } msave(d); return { id: cfg.id }; },
+  setStudyStatus(t, id, st) { const d = mdb(); d.studies.find(s => s.id === id).status = st; msave(d); return { ok: true }; },
+  getResponses(t, id) { return mdb().responses[id] || []; },
+  uploadImage() { throw new Error('미리보기에서는 사진을 올릴 수 없습니다. 실제 설치 후 사용해 주세요.'); },
+  listDriveImages() { throw new Error('미리보기에서는 드라이브 폴더를 불러올 수 없습니다. 실제 설치 후 사용해 주세요.'); },
+  deleteResponse(t, id, rid) { const d = mdb(); d.responses[id] = (d.responses[id] || []).filter(r => r.rid !== rid); msave(d); return { ok: true }; }
+};
+function studyLink(id) { return DEMO ? '(데모) 실제 설치 후 링크가 생성됩니다 · 설문ID ' + id : (BOOT.publicUrl || BOOT.appUrl) + '?s=' + id; }
+
+/* ================= 응답자 화면 ================= */
+let R = null; // 응답 상태
+function rKey() { return 'qsort_' + R.study.id; }
+function rSave() { store.set(rKey(), { screen: R.screen, order: R.order, pre: R.pre, place: R.place, seq: R.seq, ans: R.ans, rt: R.rt, rb: R.rb, start: R.start, rid: R.rid, pi: R.pi, consent: R.consent }); }
+
+async function startRespondent(id) {
+  $app.innerHTML = '<div class="spin">설문을 불러오는 중…</div>';
+  let res;
+  try { res = await api('getStudyPublic', id); } catch (e) { res = { error: 'net', msg: e.message }; }
+  if (res.error) {
+    const m = { notfound: '설문을 찾을 수 없습니다. 링크를 다시 확인해 주세요.', closed: '응답이 마감된 설문입니다.', net: '설문을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.' }[res.error];
+    $app.innerHTML = `<div class="wrap"><div class="card"><h2>${esc(res.title || '설문')}</h2><p>${m}</p></div></div>`; return;
+  }
+  const s = prepStudy(res.study); const n = s.statements.length; LB_STUDY = s;
+  R = { study: s, n, max: Math.max(...s.grid.map(c => Math.abs(c.v))), screen: 'intro', tab: 'D', sel: null };
+  const done = store.get('qsort_done_' + s.id);
+  const saved = store.get('qsort_' + s.id);
+  if (saved && saved.order && saved.order.length === n) Object.assign(R, saved);
+  else {
+    const order = [...Array(n).keys()];
+    if (s.shuffle) for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+    Object.assign(R, { order, pre: Array(n).fill(null), place: Array(n).fill(null), seq: Array(n).fill(0), ans: {}, rt: '', rb: '', start: Date.now(), rid: rnd(10), pi: 0, consent: false });
+  }
+  if (done && R.screen === 'intro') { R.screen = 'already'; }
+  rRender();
+}
+
+function stepsBar() {
+  const list = ['intro'].concat(R.study.presort ? ['presort'] : [], ['sort'], R.study.extremeReasons ? ['reasons'] : [], (R.study.questions || []).length ? ['questions'] : []);
+  const i = list.indexOf(R.screen);
+  return `<div class="steps" aria-hidden="true">${list.map((x, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div>`;
+}
+function go(screen) { R.screen = screen; R.sel = null; rSave(); rRender(); window.scrollTo(0, 0); }
+
+function rRender() {
+  const s = R.study;
+  document.title = s.title;
+  if (R.screen === 'already') {
+    $app.innerHTML = `<div class="wrap"><div class="card"><h2>${esc(s.title)}</h2><p>이 기기에서 이미 응답을 제출했습니다. 참여해 주셔서 감사합니다.</p>
+      <p class="small mute">여러 사람이 한 기기를 함께 쓰는 경우에만 새 응답을 시작해 주세요.</p><button id="again">새 응답 시작</button></div></div>`;
+    document.getElementById('again').onclick = () => { store.del('qsort_done_' + s.id); store.del(rKey()); startRespondent(s.id); };
+    return;
+  }
+  if (R.screen === 'intro') return rIntro();
+  if (R.screen === 'presort') return rPresort();
+  if (R.screen === 'sort') return rSort();
+  if (R.screen === 'reasons') return rReasons();
+  if (R.screen === 'questions') return rQuestions();
+  if (R.screen === 'done') {
+    $app.innerHTML = `<div class="wrap"><div class="card" style="text-align:center;padding:40px 20px"><h1>제출되었습니다</h1><p>${nl(s.thanks || '참여해 주셔서 감사합니다.')}</p></div></div>`;
+  }
+}
+
+function rIntro() {
+  const s = R.study;
+  const hasImg = s.images.some(Boolean);
+  const how = (s.presort ? '먼저 진술문 카드를 한 장씩 읽고 <b>비동의 · 중립 · 동의</b> 세 묶음으로 나눕니다. 그다음 카드를 분류판의 칸에 배치합니다.' : '진술문 카드를 분류판의 칸에 배치합니다.') + (hasImg ? ' 사진 카드는 눌러서 고른 뒤 <b>크게 보기</b>로 자세히 볼 수 있습니다.' : '');
+  $app.innerHTML = `<div class="wrap">${stepsBar()}<div class="card"><h1>${esc(s.title)}</h1><p>${nl(s.intro)}</p></div>
+    <div class="card"><h2>진행 방법</h2><p>${how}</p><p>분류판의 각 칸에는 들어갈 수 있는 카드 수가 정해져 있습니다. 왼쪽으로 갈수록 <b style="color:var(--neg)">${esc(s.leftLabel || '가장 동의하지 않음')}</b>, 오른쪽으로 갈수록 <b style="color:var(--pos)">${esc(s.rightLabel || '가장 동의함')}</b>입니다.</p>
+    <p class="small mute">${hasImg ? '카드' : '진술문'} ${R.n}개 · 중간에 창을 닫아도 이 기기에 진행 상황이 저장됩니다.</p>
+    ${s.consent ? `<label class="chk"><input type="checkbox" id="cons" ${R.consent ? 'checked' : ''}><span>${esc(s.consentText || '연구 안내를 읽었고 참여에 동의합니다.')}</span></label>` : ''}
+    <div class="row" style="margin-top:8px"><span class="sp"></span><button class="pri" id="go">시작하기</button></div></div></div>`;
+  const b = document.getElementById('go'), c = document.getElementById('cons');
+  if (c) { b.disabled = !c.checked; c.onchange = () => { R.consent = c.checked; b.disabled = !c.checked; rSave(); }; }
+  b.onclick = () => { if (!R.start) R.start = Date.now(); go(s.presort ? 'presort' : 'sort'); };
+}
+
+function rPresort() {
+  const s = R.study;
+  if (R.pi >= R.n) { // 모두 분류함
+    const cnt = k => R.pre.filter(x => x === k).length;
+    $app.innerHTML = `<div class="wrap">${stepsBar()}<div class="card"><h2>1단계를 마쳤습니다</h2><p>비동의 ${cnt('D')}장 · 중립 ${cnt('N')}장 · 동의 ${cnt('A')}장으로 나누었습니다. 다음 단계에서 카드를 분류판에 배치합니다.</p>
+      <div class="row"><button id="back">마지막 카드 다시 보기</button><span class="sp"></span><button class="pri" id="next">분류판으로</button></div></div></div>`;
+    document.getElementById('back').onclick = () => { R.pi = R.n - 1; rSave(); rRender(); };
+    document.getElementById('next').onclick = () => go('sort');
+    return;
+  }
+  const idx = R.order[R.pi];
+  $app.innerHTML = `<div class="wrap">${stepsBar()}
+    <div class="cond">${esc(s.condition)}</div>
+    <p class="small mute">1단계 · 카드 ${R.pi + 1} / ${R.n}</p>
+    ${isImg(s, idx) ? `<div class="pcard hasimg"><span class="no">#${idx + 1}</span>${imgTag(s, idx, 1000, 'pimg', true)}<div class="zoomhint">사진을 누르면 크게 볼 수 있습니다</div>${s.showCaptions !== false && s.caps[idx] ? `<div class="pc">${esc(s.caps[idx])}</div>` : ''}</div>`
+      : `<div class="pcard"><span class="no">#${idx + 1}</span>${esc(s.statements[idx])}</div>`}
+    <div class="pbtns"><button class="b-neg" data-k="D">비동의<small>${R.pre.filter(x => x === 'D').length}장</small></button>
+    <button class="b-neu" data-k="N">중립<small>${R.pre.filter(x => x === 'N').length}장</small></button>
+    <button class="b-pos" data-k="A">동의<small>${R.pre.filter(x => x === 'A').length}장</small></button></div>
+    <div class="row" style="margin-top:12px"><button class="ghost" id="prev" ${R.pi === 0 ? 'disabled' : ''}>← 이전 카드</button></div></div>`;
+  $app.querySelectorAll('.pbtns button').forEach(b => b.onclick = () => { R.pre[idx] = b.dataset.k; R.pi++; rSave(); rRender(); });
+  document.getElementById('prev').onclick = () => { R.pi--; rSave(); rRender(); };
+}
+
+let seqN = 1;
+let FIT = null; addEventListener('resize', () => { if (FIT && R && R.screen === 'sort') FIT(); });
+function colCount(v) { return R.place.filter(x => x === v).length; }
+function cap(v) { return (R.study.grid.find(c => c.v === v) || { n: 0 }).n; }
+function placeCard(idx, v) {
+  const cur = R.place[idx];
+  if (cur === v) return true;
+  if (colCount(v) >= cap(v)) return false;
+  R.place[idx] = v; R.seq[idx] = Date.now() + (seqN++); return true;
+}
+function swapCards(a, b) {
+  const pa = R.place[a], pb = R.place[b];
+  R.place[a] = pb; R.place[b] = pa; const t = R.seq[a]; R.seq[a] = R.seq[b]; R.seq[b] = t;
+}
+function cardHTML(idx, extra) {
+  const k = R.study.presort ? (R.pre[idx] || '') : '';
+  const s = R.study;
+  if (isImg(s, idx)) return `<div class="qc im ${k ? 'k-' + k : ''} ${R.sel === idx ? 'sel' : ''} ${extra || ''}" tabindex="0" role="button" aria-label="${esc(s.statements[idx])}" data-i="${idx}"><b>#${idx + 1}</b>${imgTag(s, idx, 400, 'qi')}${s.showCaptions !== false && s.caps[idx] ? `<span class="cap">${esc(s.caps[idx])}</span>` : ''}</div>`;
+  return `<div class="qc ${k ? 'k-' + k : ''} ${R.sel === idx ? 'sel' : ''} ${extra || ''}" tabindex="0" role="button" title="${esc(s.statements[idx])}" data-i="${idx}"><b>#${idx + 1}</b><span class="tx">${esc(s.statements[idx])}</span></div>`;
+}
+/* 손가락·마우스 끌기 */
+const DRAG = { end: 0, on: false, drop: null };
+document.addEventListener('touchmove', e => { if (DRAG.on) e.preventDefault(); }, { passive: false });
+document.addEventListener('contextmenu', e => { if (DRAG.on || DRAG.pending) e.preventDefault(); });
+function colNear(x, y) { // 칸 사이 틈이나 칸 아래 빈 곳에 놓아도 가장 가까운 칸으로
+  const b = document.querySelector('.board'); if (!b) return null;
+  const r = b.getBoundingClientRect(); if (y < r.top || y > r.bottom + 60) return null;
+  let best = null, bd = 1e9;
+  b.querySelectorAll('.col').forEach(c => { const q = c.getBoundingClientRect(); const d = x < q.left ? q.left - x : x > q.right ? x - q.right : 0; if (d < bd) { bd = d; best = c; } });
+  return bd < 30 ? best : null;
+}
+function dragStart(ev, el, i) {
+  if (ev.button > 0) return;
+  const touch = ev.pointerType !== 'mouse';
+  const x0 = ev.clientX, y0 = ev.clientY;
+  let x = x0, y = y0, ghost = null, timer = null, raf = 0, hover = null;
+  DRAG.pending = true;
+  const begin = () => {
+    DRAG.on = true; DRAG.pending = false;
+    const r = el.getBoundingClientRect();
+    ghost = el.cloneNode(true); ghost.classList.add('dragghost'); ghost.style.width = r.width + 'px'; ghost.style.height = r.height + 'px';
+    ghost.dx = x - r.left; ghost.dy = y - r.top; document.body.appendChild(ghost); el.classList.add('lifted');
+    try { navigator.vibrate && navigator.vibrate(12); } catch (e) {}
+    move(); raf = requestAnimationFrame(tick);
+  };
+  const move = () => {
+    if (!ghost) return;
+    ghost.style.transform = `translate(${x - ghost.dx}px, ${y - ghost.dy}px) rotate(-2deg) scale(1.04)`;
+    const t = document.elementFromPoint(x, y), col = t && (t.closest('.col') || (!t.closest('.tray') && colNear(x, y)));
+    if (hover !== col) { if (hover) hover.classList.remove('target'); hover = col; if (col) col.classList.add('target'); }
+  };
+  const tick = () => { // 가장자리에 가면 자동 스크롤
+    const b = document.querySelector('.board');
+    if (b) { const r = b.getBoundingClientRect(); if (y > r.top - 40 && y < r.bottom + 40) { if (x < 36) b.scrollLeft -= 10; else if (x > innerWidth - 36) b.scrollLeft += 10; } }
+    const dock = document.querySelector('.dock'), bottom = dock ? dock.getBoundingClientRect().top : innerHeight;
+    if (y < 70) scrollBy(0, -10); else if (y > bottom - 50) scrollBy(0, 10);
+    move(); raf = requestAnimationFrame(tick);
+  };
+  const onMove = e => {
+    x = e.clientX; y = e.clientY;
+    if (DRAG.on) { e.preventDefault(); return; }
+    const d = Math.hypot(x - x0, y - y0);
+    if (!touch && d > 6) begin();
+    else if (touch && d > 10) cleanup(); // 스크롤하려는 동작
+  };
+  const cleanup = () => {
+    clearTimeout(timer); cancelAnimationFrame(raf); DRAG.pending = false;
+    removeEventListener('pointermove', onMove); removeEventListener('pointerup', onUp); removeEventListener('pointercancel', onCancel);
+  };
+  const finish = drop => {
+    const was = DRAG.on; cleanup(); DRAG.on = false;
+    if (hover) hover.classList.remove('target');
+    if (ghost) ghost.remove(); el.classList.remove('lifted');
+    if (was) { DRAG.end = Date.now(); if (drop && DRAG.drop) DRAG.drop(i, x, y); }
+  };
+  const onUp = e => { x = e.clientX; y = e.clientY; finish(true); };
+  const onCancel = () => finish(false);
+  addEventListener('pointermove', onMove, { passive: false }); addEventListener('pointerup', onUp); addEventListener('pointercancel', onCancel);
+  if (touch) timer = setTimeout(begin, 220);
+}
+function rSort() {
+  const s = R.study;
+  const left = R.order.filter(i => R.place[i] === null);
+  const piles = s.presort ? [['D', '비동의', 'var(--neg)'], ['N', '중립', 'var(--ink)'], ['A', '동의', 'var(--pos)']] : [['all', '남은 카드', 'var(--ink)']];
+  if (s.presort && !left.some(i => R.pre[i] === R.tab)) { const p = piles.find(p => left.some(i => R.pre[i] === p[0])); if (p) R.tab = p[0]; }
+  const inTab = s.presort ? left.filter(i => R.pre[i] === R.tab) : left;
+  const cols = s.grid.map(c => {
+    const ids = R.order.filter(i => R.place[i] === c.v).sort((a, b) => R.seq[a] - R.seq[b]);
+    const full = ids.length >= c.n;
+    return `<div class="col ${full ? 'full' : ''}" data-v="${c.v}"><div class="ch" style="background:${colColor(c.v, R.max)}">${sgn(c.v)}<small>${ids.length}/${c.n}</small></div>
+      ${ids.map(i => cardHTML(i)).join('')}${'<div class="slot"></div>'.repeat(Math.max(0, c.n - ids.length))}</div>`;
+  }).join('');
+  const selTx = R.sel !== null ? esc(s.statements[R.sel]) : '';
+  const hasImg = s.images.some(Boolean);
+  const fit = (store.get('qsort_view') || 'fit') === 'fit';
+  const selBox = R.sel === null ? '' : isImg(s, R.sel)
+    ? `<div class="selimg">${imgTag(s, R.sel, 300, '', true)}<div class="t"><b>#${R.sel + 1}</b> ${s.showCaptions !== false && s.caps[R.sel] ? esc(s.caps[R.sel]) : ''}</div><button id="zoom" type="button">&#128269; 크게 보기</button></div>`
+    : `<div class="seltx"><b>#${R.sel + 1}</b> ${selTx}</div>`;
+  $app.innerHTML = `<div class="wrap wide ${hasImg ? 'imgmode' : ''} ${fit ? 'fitmode' : ''}">${stepsBar()}
+    <div class="cond">${esc(s.condition)}</div>
+    <p class="small mute" style="margin-bottom:8px">${hasImg ? '사진 카드를 한 번 누르면 아래에 <b>크게 보기</b> 버튼이 나옵니다. ' : ''}카드를 꾹 누른 채 원하는 칸으로 끌어다 놓으세요. 눌러서 고른 뒤 칸을 눌러도 됩니다. 놓인 카드를 다른 카드 위에 놓으면 서로 자리가 바뀝니다.</p>
+    <div class="sortarea ${left.length ? 'two' : ''}">${left.length ? `<div class="tray">${s.presort ? `<div class="tabs">${piles.map(p => `<button data-t="${p[0]}" class="${R.tab === p[0] ? 'on' : ''}" style="color:${p[2]}">${p[1]} ${left.filter(i => R.pre[i] === p[0]).length}</button>`).join('')}</div>` : `<div class="tiny mute" style="margin-bottom:6px">남은 카드 ${left.length}장</div>`}
+      <div class="tlist" data-v="tray">${inTab.map(i => cardHTML(i)).join('') || '<span class="small mute" style="padding:8px">이 묶음의 카드를 모두 배치했습니다.</span>'}</div></div>` : ''}
+    <div class="boardarea"><div class="boardbar"><div class="viewsw" role="group" aria-label="분류판 보기 방식"><button type="button" data-view="fit" class="${fit ? 'on' : ''}">분포도 한눈에 보기</button><button type="button" data-view="big" class="${fit ? '' : 'on'}">카드 크게 보기</button></div>${fit ? `<span class="fitcond" title="${esc(s.condition)}">${esc(s.condition)}</span>` : ''}</div>${fit ? `<div class="rothint" id="rothint"></div>` : ''}
+    <div class="row tiny mute" style="justify-content:space-between;margin-bottom:4px"><span style="color:var(--neg)">← ${esc(s.leftLabel || '가장 동의하지 않음')}</span><span style="color:var(--pos)">${esc(s.rightLabel || '가장 동의함')} →</span></div>
+    <div class="board ${fit ? 'fit' : ''}" style="--nc:${s.grid.length}"><div class="cols">${cols}</div></div></div></div></div>
+    <div class="dock"><div class="in">${selBox}
+      <div class="row"><button id="back" class="ghost">← 이전</button>${R.sel !== null && R.place[R.sel] !== null ? '<button id="unplace">칸에서 빼기</button>' : ''}<span class="sp"></span>
+      <button class="pri" id="next" ${left.length ? 'disabled' : ''}>${left.length ? `${left.length}장 남음` : '다음 →'}</button></div></div></div>`;
+  const keepScroll = () => { const b = $app.querySelector('.board'), t = $app.querySelector('.tlist'); return { b: b && b.scrollLeft, t: t && t.scrollLeft, y: window.scrollY }; };
+  const rerender = () => { const k = keepScroll(); rSave(); rSort(); const b = $app.querySelector('.board'), t = $app.querySelector('.tlist'); if (b) b.scrollLeft = k.b; if (t && R.keepTray) t.scrollLeft = k.t; R.keepTray = false; window.scrollTo(0, k.y); };
+  $app.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { R.tab = b.dataset.t; R.sel = null; rerender(); });
+  $app.querySelectorAll('.viewsw button').forEach(b => b.onclick = () => { store.set('qsort_view', b.dataset.view); R.keepTray = true; rerender(); });
+  FIT = () => {
+    const b = $app.querySelector('.board.fit'); if (!b) return;
+    const nc = s.grid.length, maxN = Math.max(...s.grid.map(c => c.n));
+    const colW = (b.clientWidth - (nc - 1) * 4) / nc - 8;
+    const dock = document.querySelector('.dock');
+    const two = innerWidth >= 900 && $app.querySelector('.sortarea.two');
+    const tray = $app.querySelector('.tray'), trayH = tray && !two ? tray.offsetHeight + 8 : 0;
+    const avail = Math.max(240, innerHeight - (dock ? dock.offsetHeight : 0) - trayH - 150);
+    const per = avail / maxN - 3;
+    const fs = colW < 50 ? 9 : colW < 70 ? 10 : colW < 100 ? 11 : 12;
+    const lh = Math.round(fs * 1.25);
+    let sh = hasImg ? Math.min(colW * 1.25, per) : Math.min(per, lh * 7 + 5);
+    sh = Math.max(hasImg ? 30 : lh * 3 + 5, Math.min(sh, hasImg ? 150 : 120));
+    if (!hasImg) sh = Math.floor((sh - 5) / lh) * lh + 5;
+    b.style.setProperty('--fs', fs + 'px'); b.style.setProperty('--lh', lh + 'px');
+    b.style.setProperty('--sh', Math.round(sh) + 'px');
+    b.style.setProperty('--lc', Math.max(2, Math.floor((sh - 6) / (fs * 1.22))));
+    b.classList.toggle('tiny', colW < 70 && !hasImg);
+    const h = document.getElementById('rothint');
+    if (h) h.textContent = colW < 90 ? '칸에 놓인 카드를 누르면 화면 아래에 문항 전체가 보입니다.' : '';
+  };
+  FIT();
+  if (fit && !R.fitScrolled) { R.fitScrolled = true; const a = $app.querySelector('.sortarea'); if (a) window.scrollTo(0, a.getBoundingClientRect().top + window.scrollY - 6); }
+  const onCard = (i, ev) => {
+    ev.stopPropagation();
+    if (R.sel === null || R.sel === i) { R.sel = R.sel === i ? null : i; R.keepTray = true; return rerender(); }
+    const a = R.sel;
+    if (R.place[i] !== null) { // 놓인 카드를 누름: 자리 바꾸기
+      if (R.place[a] === null) { const v = R.place[i]; R.place[i] = null; R.place[a] = v; R.seq[a] = R.seq[i]; }
+      else swapCards(a, i);
+      R.sel = null; return rerender();
+    }
+    R.sel = i; R.keepTray = true; rerender();
+  };
+  const onCol = (v, el) => {
+    if (R.sel === null) return toast('먼저 배치할 카드를 눌러 고르세요.');
+    if (!placeCard(R.sel, v)) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); return toast(`${sgn(v)} 칸이 가득 찼습니다. 카드를 먼저 빼 주세요.`); }
+    R.sel = null; R.keepTray = true; rerender();
+  };
+  $app.querySelectorAll('.qc').forEach(c => {
+    const i = +c.dataset.i;
+    c.onclick = ev => { if (Date.now() - DRAG.end < 300) return; onCard(i, ev); };
+    c.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); onCard(i, ev); } };
+    c.onpointerdown = ev => dragStart(ev, c, i);
+  });
+  $app.querySelectorAll('.col').forEach(c => { const v = +c.dataset.v; c.onclick = () => { if (Date.now() - DRAG.end < 300) return; onCol(v, c); }; });
+  // 끌어다 놓기: 마우스는 바로, 손가락은 살짝 길게 눌러서(가볍게 밀면 화면 스크롤)
+  DRAG.drop = (a, x, y) => {
+    const el = document.elementFromPoint(x, y);
+    if (!el) return;
+    const card = el.closest('.qc[data-i]'), tray = el.closest('.tray');
+    const col = el.closest('.col') || colNear(x, y);
+    if (card && col && +card.dataset.i !== a) { R.sel = a; return onCard(+card.dataset.i, { stopPropagation() {} }); }
+    if (col) { if (R.place[a] === +col.dataset.v) { R.sel = null; return rerender(); } R.sel = a; return onCol(+col.dataset.v, col); }
+    if (tray && R.place[a] !== null) { R.place[a] = null; if (s.presort && R.pre[a]) R.tab = R.pre[a]; R.sel = null; return rerender(); }
+    R.sel = null; rerender();
+  };
+  const zb = document.getElementById('zoom'); if (zb) zb.onclick = () => lightbox(s, R.sel);
+  const un = document.getElementById('unplace');
+  if (un) un.onclick = () => { R.place[R.sel] = null; if (s.presort && R.pre[R.sel]) R.tab = R.pre[R.sel]; R.sel = null; rerender(); };
+  document.getElementById('back').onclick = () => go(s.presort ? 'presort' : 'intro');
+  document.getElementById('next').onclick = () => s.extremeReasons ? go('reasons') : ((s.questions || []).length ? go('questions') : submit());
+}
+
+function rReasons() {
+  const s = R.study;
+  const vs = s.grid.map(c => c.v), hi = Math.max(...vs), lo = Math.min(...vs);
+  const list = v => { const ids = R.order.filter(i => R.place[i] === v);
+    const im = ids.filter(i => isImg(s, i)), tx = ids.filter(i => !isImg(s, i));
+    return (tx.length ? `<ul>${tx.map(i => `<li><b>#${i + 1}</b> ${esc(s.statements[i])}</li>`).join('')}</ul>` : '') +
+      (im.length ? `<ul class="thumbs">${im.map(i => `<li>${imgTag(s, i, 400, '', true)}<b>#${i + 1}</b>${s.showCaptions !== false && s.caps[i] ? `<span>${esc(s.caps[i])}</span>` : ''}</li>`).join('')}</ul>` : ''); };
+  const hasQ = (s.questions || []).length;
+  $app.innerHTML = `<div class="wrap">${stepsBar()}
+    <div class="card"><h2 style="color:var(--pos)">${sgn(hi)} 칸 · ${esc(s.rightLabel || '가장 동의함')}</h2>${list(hi)}
+    <label class="f"><span>${s.images.some(Boolean) ? '이 카드들에' : '이 진술문들에'} 가장 동의한 이유는 무엇인가요?${s.reasonsRequired ? ' *' : ''}</span><textarea id="rt">${esc(R.rt)}</textarea></label></div>
+    <div class="card"><h2 style="color:var(--neg)">${sgn(lo)} 칸 · ${esc(s.leftLabel || '가장 동의하지 않음')}</h2>${list(lo)}
+    <label class="f"><span>${s.images.some(Boolean) ? '이 카드들에' : '이 진술문들에'} 가장 동의하지 않은 이유는 무엇인가요?${s.reasonsRequired ? ' *' : ''}</span><textarea id="rb">${esc(R.rb)}</textarea></label></div>
+    <div class="err" id="err"></div>
+    <div class="row"><button class="ghost" id="back">← 분류판으로</button><span class="sp"></span><button class="pri" id="next">${hasQ ? '다음' : '제출하기'}</button></div></div>`;
+  const rt = document.getElementById('rt'), rb = document.getElementById('rb');
+  rt.oninput = () => { R.rt = rt.value; rSave(); }; rb.oninput = () => { R.rb = rb.value; rSave(); };
+  document.getElementById('back').onclick = () => go('sort');
+  document.getElementById('next').onclick = () => {
+    if (s.reasonsRequired && (!R.rt.trim() || !R.rb.trim())) { document.getElementById('err').textContent = '두 칸 모두 이유를 적어 주세요.'; return; }
+    hasQ ? go('questions') : submit();
+  };
+}
+
+function qInput(q) {
+  const v = R.ans[q.id];
+  const id = 'q_' + q.id;
+  if (q.type === 'choice') return q.options.map((o, k) => `<label class="chk"><input type="radio" name="${id}" value="${esc(o)}" ${v === o ? 'checked' : ''}><span>${esc(o)}</span></label>`).join('');
+  if (q.type === 'multi') return q.options.map(o => `<label class="chk"><input type="checkbox" name="${id}" value="${esc(o)}" ${(v || []).includes(o) ? 'checked' : ''}><span>${esc(o)}</span></label>`).join('');
+  if (q.type === 'longtext') return `<textarea name="${id}">${esc(v || '')}</textarea>`;
+  return `<input type="${q.type === 'number' ? 'number' : 'text'}" inputmode="${q.type === 'number' ? 'decimal' : 'text'}" name="${id}" value="${esc(v || '')}">`;
+}
+function rQuestions() {
+  const s = R.study;
+  const post = s.questions.filter(q => q.section !== 'demo'), demo = s.questions.filter(q => q.section === 'demo');
+  const block = (title, qs) => qs.length ? `<div class="card"><h2>${title}</h2>${qs.map(q => `<fieldset style="border:0;padding:0;margin:0 0 18px" data-q="${esc(q.id)}"><legend style="font-weight:600;margin-bottom:4px">${esc(q.label)}${q.required ? ' <span style="color:var(--neg)">*</span>' : ''}</legend>${qInput(q)}</fieldset>`).join('')}</div>` : '';
+  $app.innerHTML = `<div class="wrap">${stepsBar()}${block('추가 질문', post)}${block('응답자 정보', demo)}
+    <div class="err" id="err"></div>
+    <div class="row"><button class="ghost" id="back">← 이전</button><span class="sp"></span><button class="pri" id="next">제출하기</button></div></div>`;
+  const read = () => s.questions.forEach(q => {
+    const els = [...$app.querySelectorAll(`[name="q_${CSS.escape(q.id)}"]`)];
+    if (q.type === 'choice') { const c = els.find(e => e.checked); R.ans[q.id] = c ? c.value : ''; }
+    else if (q.type === 'multi') R.ans[q.id] = els.filter(e => e.checked).map(e => e.value);
+    else R.ans[q.id] = els[0] ? els[0].value : '';
+  });
+  $app.oninput = $app.onchange = () => { if (R.screen === 'questions') { read(); rSave(); } };
+  document.getElementById('back').onclick = () => { read(); go(s.extremeReasons ? 'reasons' : 'sort'); };
+  document.getElementById('next').onclick = () => {
+    read();
+    const miss = s.questions.filter(q => q.required && (Array.isArray(R.ans[q.id]) ? !R.ans[q.id].length : !String(R.ans[q.id] || '').trim()));
+    if (miss.length) { document.getElementById('err').textContent = '필수 질문에 답해 주세요: ' + miss.map(q => q.label).join(', '); return; }
+    submit();
+  };
+}
+
+async function submit() {
+  const s = R.study;
+  const btn = document.getElementById('next'); if (btn) { btn.disabled = true; btn.textContent = '제출 중…'; }
+  const payload = { rid: R.rid, sort: s.statements.map((_, i) => R.place[i]), presort: s.presort ? R.pre : null, reasonTop: R.rt, reasonBottom: R.rb, answers: R.ans, durationSec: Math.round((Date.now() - (R.start || Date.now())) / 1000) };
+  try {
+    await api('submitResponse', s.id, payload);
+    store.set('qsort_done_' + s.id, R.rid); store.del(rKey());
+    R.screen = 'done'; rRender(); window.scrollTo(0, 0);
+  } catch (e) {
+    if (btn) { btn.disabled = false; btn.textContent = '다시 제출'; }
+    const er = document.getElementById('err'); if (er) er.textContent = '제출하지 못했습니다: ' + e.message + ' (응답 내용은 이 기기에 저장되어 있습니다.)'; else toast('제출하지 못했습니다: ' + e.message);
+  }
+}
+
+/* ================= 연구자 화면 ================= */
+let TOKEN = null;
+try { TOKEN = sessionStorage.getItem('qadmin_tok'); } catch (e) {}
+async function adminCall(fn, ...a) {
+  try { return await api(fn, TOKEN, ...a); }
+  catch (e) { if (e.message === 'AUTH') { TOKEN = null; try { sessionStorage.removeItem('qadmin_tok'); } catch (x) {} adminLoginView('로그인 시간이 지났습니다. 다시 로그인해 주세요.'); throw e; } throw e; }
+}
+function topBar(extra) {
+  return `<div class="top"><div class="in"><span class="brand"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="1" y="9" width="4" height="6" rx="1" fill="var(--neg)"/><rect x="6" y="5" width="4" height="14" rx="1" fill="var(--neu)"/><rect x="11" y="3" width="4" height="18" rx="1" fill="var(--neu)"/><rect x="16" y="7" width="4" height="10" rx="1" fill="var(--pos)"/></svg>Q 설문 연구실</span><span class="sp"></span>${extra || ''}<button class="ghost" id="logout">로그아웃</button></div></div>`;
+}
+function bindTop() { const l = document.getElementById('logout'); if (l) l.onclick = () => { TOKEN = null; try { sessionStorage.removeItem('qadmin_tok'); } catch (e) {} adminLoginView(); }; }
+
+async function startAdmin() {
+  if (TOKEN) return adminList();
+  adminLoginView();
+}
+async function adminLoginView(msg) {
+  $app.innerHTML = '<div class="spin">확인 중…</div>';
+  let st = { hasPassword: true };
+  try { st = await api('adminStatus'); } catch (e) {}
+  const setup = !st.hasPassword;
+  $app.innerHTML = `<div class="wrap" style="max-width:440px;padding-top:12vh"><div class="card"><h1>${setup ? '연구자 비밀번호 만들기' : '연구자 로그인'}</h1>
+    <p class="small mute">${setup ? '처음 한 번만 설정합니다. 이 비밀번호가 있어야 설문을 만들고 응답을 볼 수 있습니다.' : '설문 관리 화면은 연구자만 볼 수 있습니다.'}</p>
+    <form id="lf"><label class="f"><span>비밀번호</span><input type="password" id="pw" autocomplete="${setup ? 'new-password' : 'current-password'}"></label>
+    ${setup ? '<label class="f"><span>비밀번호 확인</span><input type="password" id="pw2" autocomplete="new-password"></label>' : ''}
+    <div class="err" id="err">${esc(msg || '')}</div><button class="pri" style="width:100%">${setup ? '설정하고 시작' : '로그인'}</button></form></div></div>`;
+  document.getElementById('pw').focus();
+  document.getElementById('lf').onsubmit = async ev => {
+    ev.preventDefault();
+    const pw = document.getElementById('pw').value, err = document.getElementById('err');
+    if (setup && pw !== document.getElementById('pw2').value) { err.textContent = '두 비밀번호가 다릅니다.'; return; }
+    err.textContent = '';
+    try { const r = await api(setup ? 'adminSetup' : 'adminLogin', pw); TOKEN = r.token; try { sessionStorage.setItem('qadmin_tok', TOKEN); } catch (e) {} adminList(); }
+    catch (e) { err.textContent = e.message; }
+  };
+}
+
+async function adminList() {
+  $app.innerHTML = topBar() + '<div class="spin">설문 목록을 불러오는 중…</div>'; bindTop();
+  let list;
+  try { list = await adminCall('listStudies'); } catch (e) { if (e.message !== 'AUTH') $app.innerHTML = topBar() + `<div class="wrap"><div class="card err">${esc(e.message)}</div></div>`; bindTop(); return; }
+  $app.innerHTML = topBar('<button class="pri" id="new">+ 새 설문</button>') + `<div class="wrap wide">
+    <div class="row" style="margin-bottom:14px"><h1 style="margin:0">내 설문</h1><span class="sp"></span><span class="small mute">${list.length}개</span></div>
+    ${list.length ? `<div class="slist">${list.map(s => `<div class="card study" data-id="${esc(s.id)}"><div class="row" style="align-items:flex-start;gap:8px"><h3 class="sp">${esc(s.title)}</h3><span class="pill ${s.status === 'open' ? 'open' : ''}">${s.status === 'open' ? '응답 받는 중' : '마감'}</span></div>
+      <div class="meta">진술문 ${s.nStatements}개 · 응답 <b style="color:var(--ink)">${s.responses}</b>건 · ${fmtDate(s.created).slice(0, 10)} 생성</div>
+      <div class="acts"><button data-a="qr">링크·QR</button><button data-a="resp">응답 보기</button><button data-a="edit">편집</button><button data-a="copy">복제</button><button data-a="toggle">${s.status === 'open' ? '마감하기' : '다시 열기'}</button><button data-a="del" class="ghost danger">삭제</button></div></div>`).join('')}</div>`
+    : `<div class="card" style="text-align:center;padding:40px 20px"><h2>아직 만든 설문이 없습니다</h2><p class="mute">진술문과 분포표를 설계하면 응답자용 링크와 QR 코드가 바로 만들어집니다.</p><button class="pri" id="new2">첫 설문 만들기</button></div>`}</div>`;
+  bindTop();
+  document.getElementById('new').onclick = () => adminEdit(null);
+  const n2 = document.getElementById('new2'); if (n2) n2.onclick = () => adminEdit(null);
+  $app.querySelectorAll('.study').forEach(el => {
+    const id = el.dataset.id, s = list.find(x => x.id === id);
+    el.querySelectorAll('button').forEach(b => b.onclick = async () => {
+      const a = b.dataset.a;
+      if (a === 'qr') return showQR(s);
+      if (a === 'resp') return adminResponses(id);
+      if (a === 'edit') return adminEdit(id);
+      if (a === 'copy') return adminEdit(id, true);
+      if (a === 'toggle') { await adminCall('setStudyStatus', id, s.status === 'open' ? 'closed' : 'open'); toast(s.status === 'open' ? '응답을 마감했습니다.' : '다시 응답을 받습니다.'); return adminList(); }
+      if (a === 'del') {
+        if (b.dataset.armed) { await adminCall('setStudyStatus', id, 'deleted'); toast('목록에서 삭제했습니다. 응답 시트는 구글 시트에 남아 있습니다.'); return adminList(); }
+        b.dataset.armed = 1; b.textContent = '정말 삭제?'; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = '삭제'; } }, 4000);
+      }
+    });
+  });
+}
+
+function previewRespondent(id) {
+  const bar = document.getElementById('demo');
+  bar.className = 'demo pvbar';
+  bar.innerHTML = '<button id="pvback" class="pri">← 내 설문 목록으로</button><span>연구자 미리보기 중입니다. 여기서 끝까지 제출하면 실제 응답으로 저장됩니다.</span>';
+  document.getElementById('pvback').onclick = () => {
+    FIT = null; R = null; window.scrollTo(0, 0);
+    if (DEMO) { location.hash = 'researcher'; location.reload(); return; }
+    bar.className = ''; bar.innerHTML = ''; startAdmin();
+  };
+  window.scrollTo(0, 0);
+  startRespondent(id);
+}
+
+function showQR(s) {
+  const link = studyLink(s.id);
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-label="링크와 QR 코드"><div class="row"><h2 class="sp" style="margin:0">${esc(s.title)}</h2><button class="ghost" id="x" aria-label="닫기">✕</button></div>
+    ${s.status !== 'open' ? '<p class="small" style="color:var(--warn)">지금은 마감 상태라 응답자가 들어와도 응답할 수 없습니다.</p>' : ''}
+    <div class="qrbox" id="qr"></div>
+    <p class="small mute" style="text-align:center">이미지를 길게 누르거나 오른쪽 클릭해서 저장할 수도 있습니다.</p>
+    <div class="link" id="lk">${esc(link)}</div>
+    <div class="row" style="margin-top:10px"><button id="cp">링크 복사</button><button id="dl">QR 이미지 저장</button><button id="pv">응답자 화면 미리보기</button></div></div>`;
+  document.body.appendChild(m);
+  const close = () => m.remove();
+  m.onclick = e => { if (e.target === m) close(); };
+  m.querySelector('#x').onclick = close;
+  m.querySelector('#pv').onclick = () => { close(); previewRespondent(s.id); };
+  let png = '';
+  try {
+    const tmp = document.createElement('div');
+    new QRCode(tmp, { text: DEMO ? 'https:\/\/example.com/q-demo?s=' + s.id : link, width: 512, height: 512, correctLevel: QRCode.CorrectLevel.M });
+    const src = tmp.querySelector('canvas');
+    const c = document.createElement('canvas'); const W = 640, H = 760; c.width = W; c.height = H;
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.drawImage(src, 64, 64, 512, 512);
+    x.fillStyle = '#18202e'; x.textAlign = 'center'; x.font = '700 30px Pretendard, sans-serif';
+    const t = s.title.length > 22 ? s.title.slice(0, 21) + '…' : s.title; x.fillText(t, W / 2, 640);
+    x.font = '400 22px Pretendard, sans-serif'; x.fillStyle = '#5d6878'; x.fillText('휴대폰 카메라로 스캔해 설문에 참여해 주세요', W / 2, 690);
+    png = c.toDataURL('image/png');
+    m.querySelector('#qr').innerHTML = `<img alt="설문 QR 코드" src="${png}" width="320" height="380">`;
+  } catch (e) { m.querySelector('#qr').textContent = 'QR 코드를 만들지 못했습니다. 링크를 복사해 QR 생성 사이트에서 만들어 주세요.'; }
+  m.querySelector('#cp').onclick = async () => { try { await navigator.clipboard.writeText(link); toast('링크를 복사했습니다.'); } catch (e) { const r = document.createRange(); r.selectNodeContents(m.querySelector('#lk')); getSelection().removeAllRanges(); getSelection().addRange(r); toast('링크를 선택했습니다. 복사해 주세요.'); } };
+  m.querySelector('#dl').onclick = () => { if (png) downloadURL(png, 'QR_' + s.title.replace(/[\\/:*?"<>|]/g, '').slice(0, 40) + '.png'); };
+}
+function downloadURL(url, name) { const a = document.createElement('a'); a.href = url; a.download = name; a.target = '_blank'; document.body.appendChild(a); a.click(); a.remove(); }
+function downloadText(text, name, mime) {
+  const blob = new Blob([text], { type: (mime || 'text/csv') + ';charset=utf-8' });
+  const url = URL.createObjectURL(blob); downloadURL(url, name); setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+/* ---------- 설문 설계 ---------- */
+function bell(n, half) { // 좌우 대칭인 준정규 분포
+  const sd = half / 1.25, w = [...Array(half + 1)].map((_, d) => Math.exp(-(d * d) / (2 * sd * sd)));
+  const tot = w[0] + 2 * w.slice(1).reduce((x, y) => x + y, 0);
+  let c0 = Math.max(1, Math.round(n * w[0] / tot)); if ((n - c0) % 2) c0 += (n * w[0] / tot) > c0 ? 1 : -1; if (c0 < 1) c0 += 2;
+  const side = (n - c0) / 2, tg = w.slice(1).map(x => side * x / w.slice(1).reduce((p, q) => p + q, 0));
+  const c = tg.map(t => Math.max(1, Math.floor(t)));
+  let diff = side - c.reduce((x, y) => x + y, 0);
+  const ord = tg.map((t, i) => [t - Math.floor(t), i]).sort((x, y) => y[0] - x[0]);
+  for (let k = 0; diff > 0; k++) { c[ord[k % half][1]]++; diff--; }
+  for (let k = half - 1; diff < 0 && k >= 0; k = k ? k - 1 : half - 1) { if (c[k] > 1) { c[k]--; diff++; } }
+  for (let g = 0; g < 20 && c0 < c[0]; g++) { let k = -1; for (let i = half - 1; i >= 0; i--) if (c[i] - 1 >= (i + 1 < half ? c[i + 1] : 1)) { k = i; break; } if (k < 0) break; c[k]--; c0 += 2; }
+  return c.slice().reverse().concat([c0], c);
+}
+const BLANK = { title: '', intro: '이 설문은 ○○에 대한 여러분의 생각을 알아보기 위한 연구입니다.\n응답은 익명으로 처리되며 연구 목적으로만 사용됩니다.', consent: true, consentText: '연구 안내를 읽었고 참여에 동의합니다.', condition: '나는 ○○에 대해 어떻게 생각하는가?', statements: [], grid: [], leftLabel: '가장 동의하지 않음', rightLabel: '가장 동의함', presort: false, shuffle: true, extremeReasons: true, reasonsRequired: false, questions: [], thanks: '소중한 응답 감사합니다.', images: [], showCaptions: true };
+
+async function adminEdit(id, copy) {
+  let E, locked = false;
+  if (id) {
+    $app.innerHTML = topBar() + '<div class="spin">불러오는 중…</div>'; bindTop();
+    try { E = await adminCall('getStudyAdmin', id); } catch (e) { return; }
+    locked = !copy && E.responses > 0;
+    if (copy) { E = JSON.parse(JSON.stringify(E)); delete E.id; E.title = E.title + ' (복사본)'; }
+  } else E = JSON.parse(JSON.stringify(BLANK));
+  let half = E.grid.length ? Math.max(...E.grid.map(c => Math.abs(c.v))) : 4;
+  let counts = E.grid.length ? E.grid.map(c => c.n) : null;
+  const dis = locked ? 'disabled' : '';
+  $app.innerHTML = topBar('<button id="cancel">목록으로</button>') + `<div class="wrap">
+    <h1>${id && !copy ? '설문 편집' : '새 설문 만들기'}</h1>
+    ${locked ? `<div class="card" style="border-color:var(--warn)"><b style="color:var(--warn)">응답이 ${E.responses}건 있어 진술문·분포표·질문 구성은 잠겨 있습니다.</b><p class="small mute" style="margin:4px 0 0">안내문과 문구는 고칠 수 있습니다. 구성을 바꾸려면 목록에서 "복제"로 새 설문을 만드세요.</p></div>` : ''}
+    <div class="card"><h2>1. 기본 정보</h2>
+      <label class="f"><span>설문 제목 *</span><input type="text" id="title" value="${esc(E.title)}" placeholder="예: 원격수업에 대한 대학생의 인식"></label>
+      <label class="f"><span>연구 안내문</span><textarea id="intro" rows="5">${esc(E.intro)}</textarea></label>
+      <label class="chk"><input type="checkbox" id="consent" ${E.consent ? 'checked' : ''}><span>시작 전에 참여 동의 체크를 받습니다</span></label>
+      <label class="f"><span>동의 문구</span><input type="text" id="consentText" value="${esc(E.consentText)}"></label></div>
+    <div class="card"><h2>2. 분류 조건과 진술문</h2>
+      <label class="f"><span>분류 조건 (응답자가 카드를 분류하며 계속 보는 질문)</span><input type="text" id="condition" value="${esc(E.condition)}"></label>
+      <label class="f"><span>진술문 (한 줄에 하나씩) · <b id="ncount">0</b>개</span><textarea id="stmts" rows="12" ${dis} placeholder="진술문을 한 줄에 하나씩 붙여 넣으세요">${esc(E.statements.map((t, i) => E.images && E.images[i] ? (t ? t + ' | ' + E.images[i] : E.images[i]) : t).join('\n'))}</textarea></label>
+      <div class="imgbox"><h3>&#128444; 이미지 문항</h3>
+        <p class="small mute" style="margin-bottom:8px">한 줄에 이미지 주소만 쓰면 사진 카드가 됩니다. <b>설명 | 주소</b>처럼 쓰면 설명이 함께 붙습니다. 글 진술문과 섞어 써도 됩니다. 구글 드라이브 공유 링크(…/file/d/…/view)도 그대로 붙여 넣으면 됩니다.</p>
+        <div class="row" style="margin-bottom:10px"><button id="upbtn" class="pri" ${dis}>&#128247; 내 컴퓨터에서 사진 올리기</button><input type="file" id="upfile" accept="image/*" multiple hidden><span class="small mute" id="upmsg">여러 장을 한 번에 고를 수 있습니다. 파일 이름 순서로 문항이 추가됩니다.</span></div>
+        <div class="row" style="align-items:flex-end;margin-bottom:6px"><label class="f sp" style="margin:0"><span>구글 드라이브 폴더 링크로 한꺼번에 불러오기</span><input type="text" id="dfolder" placeholder="drive.google.com/drive/folders/..." ${dis}></label><button id="dload" ${dis}>폴더 불러오기</button></div>
+        <label class="chk"><input type="checkbox" id="dshare" checked ${dis}><span class="small">불러온 사진을 "링크가 있는 모든 사용자: 보기"로 공유 설정하기 (응답자에게 사진이 보이려면 필요)</span></label>
+        <label class="chk"><input type="checkbox" id="showCaptions" ${E.showCaptions !== false ? 'checked' : ''}><span class="small">사진 카드에 설명 글도 함께 보여 주기 (끄면 사진만 보이고, 설명은 결과·내보내기에서만 쓰임)</span></label>
+        <div class="row"><button id="iprev">이미지 미리보기</button><span class="small mute" id="icount"></span></div>
+        <ul class="thumbs" id="ithumbs" style="margin-top:10px"></ul></div>
+      <div class="grid2"><label class="chk"><input type="checkbox" id="shuffle" ${E.shuffle ? 'checked' : ''}><span>응답자마다 카드 순서를 무작위로 섞기</span></label>
+      <label class="chk"><input type="checkbox" id="presort" ${E.presort ? 'checked' : ''} ${dis}><span>사전 분류 단계 사용 (비동의·중립·동의로 먼저 나눈 뒤 배치)</span></label></div></div>
+    <div class="card"><h2>3. 강제 분포표</h2>
+      <div class="row" style="margin-bottom:10px"><label class="f" style="margin:0;width:170px"><span>점수 범위</span><select id="half" ${dis}>${[2, 3, 4, 5, 6].map(h => `<option value="${h}" ${h === half ? 'selected' : ''}>-${h} ~ +${h} (${2 * h + 1}칸)</option>`).join('')}</select></label>
+        <button id="auto" ${dis} style="align-self:flex-end">진술문 수에 맞춰 자동 채우기</button></div>
+      <div class="dist" id="dist"></div>
+      <p class="small" id="sum"></p>
+      <div class="grid2"><label class="f"><span>왼쪽 끝 이름</span><input type="text" id="leftLabel" value="${esc(E.leftLabel)}"></label>
+      <label class="f"><span>오른쪽 끝 이름</span><input type="text" id="rightLabel" value="${esc(E.rightLabel)}"></label></div></div>
+    <div class="card"><h2>4. 분류 후 질문</h2>
+      <label class="chk"><input type="checkbox" id="extremeReasons" ${E.extremeReasons ? 'checked' : ''} ${dis}><span>양 끝 칸(가장 동의·가장 비동의)에 놓은 진술문의 이유 묻기</span></label>
+      <label class="chk"><input type="checkbox" id="reasonsRequired" ${E.reasonsRequired ? 'checked' : ''}><span>이유를 반드시 쓰게 하기</span></label>
+      <div id="qs" style="margin-top:10px"></div>
+      <div class="row"><button id="addq" ${dis}>+ 질문 추가</button><button id="adddemo" ${dis}>+ 기본 인구통계 문항</button></div></div>
+    <div class="card"><h2>5. 마무리</h2><label class="f"><span>제출 후 감사 문구</span><textarea id="thanks" rows="3">${esc(E.thanks)}</textarea></label></div>
+    <div class="err" id="err"></div>
+    <div class="row"><button id="cancel2">취소</button><span class="sp"></span><button class="pri" id="save">${id && !copy ? '저장' : '설문 만들기'}</button></div></div>`;
+  bindTop();
+  const $ = i => document.getElementById(i);
+  const items = () => $('stmts').value.split('\n').map(x => x.trim()).filter(Boolean).map(line => {
+    const m = line.match(/^(?:(.*?)\s*\|\s*)?(https?:\/\/\S+)$/i);
+    return m ? { t: (m[1] || '').trim(), u: m[2] } : { t: line, u: '' };
+  });
+  const stmts = items;
+  const drawThumbs = () => {
+    const it = items(), S = prepStudy({ statements: it.map(x => x.t), images: it.map(x => x.u), showCaptions: $('showCaptions').checked });
+    const ids = it.map((x, i) => i).filter(i => it[i].u);
+    LB_STUDY = S;
+    $('icount').textContent = ids.length ? `사진 카드 ${ids.length}개 · 줄무늬로 보이는 칸은 불러오지 못한 사진입니다(공유 설정 확인).` : '이미지 주소가 있는 줄이 없습니다.';
+    $('ithumbs').innerHTML = ids.map(i => `<li>${imgTag(S, i, 300, '', true)}<b>#${i + 1}</b>${S.caps[i] ? `<span>${esc(S.caps[i])}</span>` : ''}</li>`).join('');
+  };
+  $('iprev').onclick = drawThumbs;
+  // 내 컴퓨터 사진 올리기: 큰 사진은 긴 변 1600px로 줄여서 보냄
+  const shrink = file => new Promise(res => {
+    const done = (b64, mime) => res({ b64, mime });
+    const raw = () => { const fr = new FileReader(); fr.onload = () => done(String(fr.result).split(',')[1], file.type || 'image/jpeg'); fr.onerror = () => done('', ''); fr.readAsDataURL(file); };
+    if (/gif|svg/i.test(file.type)) return raw();
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      URL.revokeObjectURL(url);
+      const k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight));
+      if (k === 1 && file.size < 1500000) return raw();
+      const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+      done(c.toDataURL('image/jpeg', 0.86).split(',')[1], 'image/jpeg');
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); raw(); };
+    im.src = url;
+  });
+  $('upbtn').onclick = () => $('upfile').click();
+  $('upfile').onchange = async () => {
+    const files = [...$('upfile').files].sort((a, b) => a.name.localeCompare(b.name, 'ko', { numeric: true }));
+    $('upfile').value = '';
+    if (!files.length) return;
+    const b = $('upbtn'), msg = $('upmsg'); b.disabled = true;
+    const lines = []; let fail = 0, unshared = 0;
+    for (let k = 0; k < files.length; k++) {
+      const f = files[k];
+      msg.textContent = `올리는 중… ${k + 1} / ${files.length} (${f.name})`;
+      try {
+        if (f.size > 25000000) throw new Error('too big');
+        const d = await shrink(f);
+        if (!d.b64) throw new Error('read');
+        const r = await adminCall('uploadImage', f.name, d.b64, d.mime);
+        if (!r.shared) unshared++;
+        lines.push(f.name.replace(/\.[A-Za-z0-9]{2,5}$/, '').replace(/\|/g, '-') + ' | ' + r.url);
+      } catch (e) { if (e.message === 'AUTH') return; fail++; }
+    }
+    if (lines.length) {
+      const cur = $('stmts').value.replace(/\s+$/, '');
+      $('stmts').value = (cur ? cur + '\n' : '') + lines.join('\n');
+      if (counts) counts = null; drawDist(); drawThumbs();
+    }
+    msg.textContent = `사진 ${lines.length}장을 올려 문항에 추가했습니다.` + (fail ? ` ${fail}장은 올리지 못했습니다.` : '') + (unshared ? ` ${unshared}장은 공유 설정에 실패했습니다.` : '') + ' 설문을 저장해야 반영됩니다.';
+    b.disabled = false;
+  };
+  $('dload').onclick = async () => {
+    const url = $('dfolder').value.trim(); if (!url) return toast('드라이브 폴더 링크를 붙여 넣어 주세요.');
+    const b = $('dload'); b.disabled = true; b.textContent = '불러오는 중…';
+    try {
+      const r = await adminCall('listDriveImages', url, $('dshare').checked);
+      if (!r.files.length) toast('폴더에서 이미지 파일을 찾지 못했습니다.');
+      else {
+        const cur = $('stmts').value.replace(/\s+$/, '');
+        $('stmts').value = (cur ? cur + '\n' : '') + r.files.map(f => f.name.replace(/\.[A-Za-z0-9]{2,5}$/, '').replace(/\|/g, '/') + ' | ' + f.url).join('\n');
+        if (counts) counts = null; drawDist(); drawThumbs();
+        toast(`사진 ${r.files.length}장을 추가했습니다.` + (r.shareFailed ? ` (${r.shareFailed}장은 공유 설정 실패: 드라이브에서 직접 공유해 주세요)` : ''));
+      }
+    } catch (e) { if (e.message !== 'AUTH') toast(e.message); }
+    b.disabled = false; b.textContent = '폴더 불러오기';
+  };
+  const drawDist = () => {
+    if (!counts || counts.length !== 2 * half + 1) counts = bell(Math.max(stmts().length, 2 * half + 1), half);
+    const mx = Math.max(...counts);
+    $('dist').innerHTML = counts.map((c, i) => { const v = i - half; return `<div class="dcol"><div class="v" style="background:${colColor(v, half)}">${sgn(v)}</div><input type="number" min="0" max="40" value="${c}" data-i="${i}" ${dis} aria-label="${sgn(v)}칸 카드 수">${('<div class="dbox" style="background:' + colColor(v, half) + '"></div>').repeat(Math.min(c, 12))}</div>`; }).join('');
+    $('dist').querySelectorAll('input').forEach(inp => inp.onchange = () => { counts[+inp.dataset.i] = Math.max(0, Math.round(+inp.value || 0)); drawDist(); });
+    updSum();
+  };
+  const updSum = () => {
+    const n = stmts().length, t = counts.reduce((a, b) => a + b, 0);
+    $('ncount').textContent = n;
+    $('sum').innerHTML = t === n ? `<span style="color:var(--ok)">칸 합계 ${t}개 = 진술문 ${n}개. 맞습니다.</span>` : `<span style="color:var(--neg)">칸 합계 ${t}개, 진술문 ${n}개. 두 수가 같아야 저장할 수 있습니다.</span>`;
+  };
+  let Q = (E.questions || []).map(q => Object.assign({}, q));
+  const drawQ = () => {
+    $('qs').innerHTML = Q.map((q, i) => `<div class="qrow" data-i="${i}"><div class="grid2">
+      <label class="f"><span>질문 ${i + 1}</span><input type="text" data-k="label" value="${esc(q.label)}" placeholder="질문 내용"></label>
+      <label class="f"><span>응답 형식</span><select data-k="type" ${dis}>${[['text', '짧은 글'], ['longtext', '긴 글'], ['choice', '하나 고르기'], ['multi', '여러 개 고르기'], ['number', '숫자']].map(t => `<option value="${t[0]}" ${q.type === t[0] ? 'selected' : ''}>${t[1]}</option>`).join('')}</select></label></div>
+      ${q.type === 'choice' || q.type === 'multi' ? `<label class="f"><span>보기 (한 줄에 하나씩)</span><textarea data-k="options" rows="3">${esc((q.options || []).join('\n'))}</textarea></label>` : ''}
+      <div class="row"><select data-k="section" style="width:auto">${[['post', '분류 후 질문'], ['demo', '응답자 정보']].map(t => `<option value="${t[0]}" ${q.section === t[0] ? 'selected' : ''}>${t[1]}</option>`).join('')}</select>
+      <label class="chk"><input type="checkbox" data-k="required" ${q.required ? 'checked' : ''}><span>필수</span></label><span class="sp"></span>
+      <button class="ghost" data-m="up" ${i === 0 || locked ? 'disabled' : ''} aria-label="위로">↑</button><button class="ghost" data-m="down" ${i === Q.length - 1 || locked ? 'disabled' : ''} aria-label="아래로">↓</button><button class="ghost danger" data-m="del" ${dis}>삭제</button></div></div>`).join('');
+    $('qs').querySelectorAll('.qrow').forEach(row => {
+      const i = +row.dataset.i;
+      row.querySelectorAll('[data-k]').forEach(el => {
+        const k = el.dataset.k;
+        el.onchange = el.oninput = () => {
+          if (k === 'required') Q[i].required = el.checked;
+          else if (k === 'options') Q[i].options = el.value.split('\n').map(x => x.trim()).filter(Boolean);
+          else Q[i][k] = el.value;
+          if (k === 'type' && el.type !== 'text') drawQ();
+        };
+      });
+      row.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
+        const m = b.dataset.m;
+        if (m === 'del') Q.splice(i, 1);
+        if (m === 'up') [Q[i - 1], Q[i]] = [Q[i], Q[i - 1]];
+        if (m === 'down') [Q[i + 1], Q[i]] = [Q[i], Q[i + 1]];
+        drawQ();
+      });
+    });
+  };
+  const newQid = () => { let k = 1; while (Q.some(q => q.id === 'q' + k)) k++; return 'q' + k; };
+  $('addq').onclick = () => { Q.push({ id: newQid(), label: '', type: 'text', options: [], required: false, section: 'post' }); drawQ(); };
+  $('adddemo').onclick = () => {
+    Q.push({ id: newQid(), label: '성별', type: 'choice', options: ['여성', '남성', '응답하지 않음'], required: false, section: 'demo' });
+    Q.push({ id: newQid(), label: '연령대', type: 'choice', options: ['20대 이하', '30대', '40대', '50대', '60대 이상'], required: false, section: 'demo' });
+    drawQ();
+  };
+  $('stmts').oninput = updSum;
+  $('half').onchange = () => { half = +$('half').value; counts = null; drawDist(); };
+  $('auto').onclick = () => { const n = stmts().length; if (n < 2 * half + 1) { toast(`진술문이 ${2 * half + 1}개 이상이어야 자동으로 채울 수 있습니다.`); return; } counts = bell(n, half); drawDist(); };
+  drawDist(); drawQ(); if (E.images && E.images.some(Boolean)) drawThumbs();
+  const back = () => adminList();
+  $('cancel').onclick = back; $('cancel2').onclick = back;
+  $('save').onclick = async () => {
+    const st = stmts();
+    const cfg = { id: id && !copy ? id : undefined, title: $('title').value.trim(), intro: $('intro').value, consent: $('consent').checked, consentText: $('consentText').value,
+      condition: $('condition').value.trim(), statements: st.map(x => x.t), images: st.some(x => x.u) ? st.map(x => x.u) : [], showCaptions: $('showCaptions').checked, grid: counts.map((n, i) => ({ v: i - half, n })), leftLabel: $('leftLabel').value.trim(), rightLabel: $('rightLabel').value.trim(),
+      presort: $('presort').checked, shuffle: $('shuffle').checked, extremeReasons: $('extremeReasons').checked, reasonsRequired: $('reasonsRequired').checked,
+      questions: Q.filter(q => q.label.trim()).map(q => Object.assign({}, q, { label: q.label.trim() })), thanks: $('thanks').value };
+    const err = $('err');
+    if (!cfg.title) { err.textContent = '설문 제목을 입력해 주세요.'; return; }
+    if (st.length < 2) { err.textContent = '진술문을 2개 이상 입력해 주세요.'; return; }
+    if (counts.reduce((a, b) => a + b, 0) !== st.length) { err.textContent = '분포표 칸 합계가 진술문 수와 같아야 합니다.'; return; }
+    const bad = cfg.questions.find(q => (q.type === 'choice' || q.type === 'multi') && !(q.options || []).length);
+    if (bad) { err.textContent = `"${bad.label}" 질문에 보기를 입력해 주세요.`; return; }
+    err.textContent = ''; $('save').disabled = true; $('save').textContent = '저장 중…';
+    try { const r = await adminCall('saveStudy', cfg); toast('저장했습니다.'); await adminList(); if (!(id && !copy)) showQR(Object.assign({ status: 'open' }, cfg, { id: r.id })); }
+    catch (e) { if (e.message !== 'AUTH') { err.textContent = e.message; $('save').disabled = false; $('save').textContent = '저장'; } }
+  };
+}
+
+/* ---------- 응답 보기와 내보내기 ---------- */
+async function adminResponses(id) {
+  $app.innerHTML = topBar() + '<div class="spin">응답을 불러오는 중…</div>'; bindTop();
+  let s, rs;
+  try { [s, rs] = await Promise.all([adminCall('getStudyAdmin', id), adminCall('getResponses', id)]); } catch (e) { return; }
+  prepStudy(s); LB_STUDY = s;
+  const th = j => isImg(s, j) ? imgTag(s, j, 200, 'tthumb', true) : '';
+  const n = s.statements.length;
+  const ids = rs.map((r, i) => 'R' + String(i + 1).padStart(3, '0'));
+  const avg = rs.length ? Math.round(rs.reduce((a, r) => a + (+r.durationSec || 0), 0) / rs.length / 60) : 0;
+  const mean = s.statements.map((_, j) => rs.length ? rs.reduce((a, r) => a + (+r.sort[j] || 0), 0) / rs.length : 0);
+  const top = [...mean.keys()].sort((a, b) => mean[b] - mean[a]);
+  $app.innerHTML = topBar('<button id="back">목록으로</button>') + `<div class="wrap wide">
+    <h1>${esc(s.title)}</h1><p class="mute">응답 ${rs.length}건${rs.length ? ` · 평균 소요 ${avg}분` : ''} · 진술문 ${n}개 · 응답은 구글 시트의 "응답_${esc(s.id)}" 탭에도 저장됩니다.</p>
+    <div class="card"><h2>내보내기</h2><p class="small mute">응답 번호(R001…)는 제출 순서이며 모든 파일에서 같습니다.</p>
+      <div class="row"><button data-x="sorts" ${rs.length ? '' : 'disabled'}>Q-sort 점수 CSV (KADE·Ken-Q용)</button><button data-x="all" ${rs.length ? '' : 'disabled'}>전체 응답 CSV</button>
+      <button data-x="dat" ${rs.length ? '' : 'disabled'}>PQMethod .DAT</button><button data-x="sta">진술문 .STA</button><button data-x="txt">진술문 목록 .txt</button></div>
+      <details style="margin-top:10px"><summary class="small">파일이 내려받아지지 않으면</summary><p class="small mute">아래 버튼으로 내용을 화면에 띄운 뒤 전체 복사해 메모장이나 엑셀에 붙여 넣으세요.</p><div class="row"><button data-v="sorts">점수 CSV 보기</button><button data-v="dat">.DAT 보기</button></div><textarea id="view" rows="8" style="margin-top:8px;font-family:ui-monospace,monospace;font-size:13px" readonly></textarea></details></div>
+    ${rs.length ? `<div class="card"><h2>진술문별 평균 점수</h2><p class="small mute">요인분석 전 빠르게 살펴보는 용도입니다.</p><div class="scroll"><table class="tbl"><thead><tr><th>번호</th><th>진술문</th><th style="text-align:right">평균</th></tr></thead><tbody>
+      ${top.map(j => `<tr><td class="n">#${j + 1}</td><td>${th(j)}${esc(s.statements[j])}</td><td class="n" style="color:${mean[j] > 0 ? 'var(--pos)' : mean[j] < 0 ? 'var(--neg)' : 'inherit'}">${mean[j].toFixed(2)}</td></tr>`).join('')}</tbody></table></div></div>` : ''}
+    ${anaCard(s, rs, ids)}
+    <div class="card"><h2>응답 목록</h2>${rs.length ? `<div class="scroll"><table class="tbl" style="min-width:560px"><thead><tr><th>번호</th><th>제출 시각</th><th style="text-align:right">소요</th><th>배치 (S1…S${n})</th><th></th></tr></thead><tbody>
+      ${rs.map((r, i) => `<tr data-i="${i}"><td style="white-space:nowrap"><b>${ids[i]}</b></td><td style="white-space:nowrap">${fmtDate(r.submitted)}</td><td class="n">${Math.round((+r.durationSec || 0) / 60)}분</td><td class="mono">${r.sort.map(sgn).join(' ')}</td>
+      <td style="white-space:nowrap"><button class="ghost" data-a="view">상세</button><button class="ghost danger" data-a="del">삭제</button></td></tr>`).join('')}</tbody></table></div>`
+    : `<p class="mute">아직 응답이 없습니다. 목록에서 "링크·QR"을 눌러 응답자에게 공유하세요.</p>`}</div></div>`;
+  bindTop();
+  document.getElementById('back').onclick = adminList;
+  bindAnalysis(s, rs, ids);
+  const fn = (s.title.replace(/[\\/:*?"<>|]/g, '').slice(0, 40) || 'qsort');
+  const make = x => {
+    if (x === 'sorts') return '﻿' + csv([['참여자'].concat(s.statements.map((_, j) => j + 1))].concat(rs.map((r, i) => [ids[i]].concat(r.sort))));
+    if (x === 'all') {
+      const qs = s.questions || [];
+      const head = ['참여자', '응답ID', '제출시각', '소요시간(초)'].concat(s.statements.map((_, j) => 'S' + (j + 1)), s.presort ? s.statements.map((_, j) => '사전분류_S' + (j + 1)) : [], s.extremeReasons ? ['가장 동의 이유', '가장 비동의 이유'] : [], qs.map(q => q.label));
+      const pmap = { A: '동의', N: '중립', D: '비동의' };
+      return '﻿' + csv([head].concat(rs.map((r, i) => [ids[i], r.rid, fmtDate(r.submitted), r.durationSec].concat(r.sort, s.presort ? s.statements.map((_, j) => pmap[(r.presort || [])[j]] || '') : [], s.extremeReasons ? [r.reasonTop || '', r.reasonBottom || ''] : [], qs.map(q => { const a = (r.answers || {})[q.id]; return Array.isArray(a) ? a.join(', ') : (a == null ? '' : a); })))));
+    }
+    if (x === 'dat') return pqDAT(s, rs, ids);
+    if (x === 'sta') return s.statements.map(t => t.replace(/\s+/g, ' ').slice(0, 60)).join('\r\n') + '\r\n';
+    if (x === 'txt') return '﻿' + s.statements.map((t, j) => isImg(s, j) ? t + ' | ' + s.images[j] : t).join('\r\n') + '\r\n';
+  };
+  const names = { sorts: fn + '_qsorts.csv', all: fn + '_전체응답.csv', dat: 'QSTUDY.DAT', sta: 'QSTUDY.STA', txt: fn + '_진술문.txt' };
+  $app.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { const x = b.dataset.x; downloadText(make(x), names[x], x === 'sorts' || x === 'all' ? 'text/csv' : 'text/plain'); });
+  $app.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { const v = document.getElementById('view'); v.value = rs.length || b.dataset.v === 'sta' ? make(b.dataset.v).replace(/^﻿/, '') : '(응답이 없습니다)'; v.select(); });
+  $app.querySelectorAll('tbody tr[data-i]').forEach(tr => {
+    const i = +tr.dataset.i, r = rs[i];
+    tr.querySelectorAll('button').forEach(b => b.onclick = async () => {
+      if (b.dataset.a === 'view') return showDetail(s, r, ids[i]);
+      if (b.dataset.armed) { await adminCall('deleteResponse', id, r.rid); toast('응답을 삭제했습니다.'); return adminResponses(id); }
+      b.dataset.armed = 1; b.textContent = '정말 삭제?'; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = '삭제'; } }, 4000);
+    });
+  });
+}
+function showDetail(s, r, label) {
+  const m = document.createElement('div'); m.className = 'modal';
+  const byV = s.grid.slice().reverse().map(c => `<tr><td class="n" style="color:${colColor(c.v, Math.max(...s.grid.map(g => Math.abs(g.v))))};font-weight:800">${sgn(c.v)}</td><td>${s.statements.map((t, j) => r.sort[j] === c.v ? (isImg(s, j) ? imgTag(s, j, 200, 'tthumb', true) : '') + `#${j + 1} ${esc(t)}` : '').filter(Boolean).join('<br>')}</td></tr>`).join('');
+  const qa = (s.questions || []).map(q => { const a = (r.answers || {})[q.id]; return `<p><b>${esc(q.label)}</b><br>${esc(Array.isArray(a) ? a.join(', ') : (a || '—'))}</p>`; }).join('');
+  m.innerHTML = `<div class="card" role="dialog" aria-modal="true"><div class="row"><h2 class="sp" style="margin:0">${label}</h2><button class="ghost" id="x" aria-label="닫기">✕</button></div>
+    <p class="small mute">${fmtDate(r.submitted)} · ${Math.round((+r.durationSec || 0) / 60)}분</p><table class="tbl">${byV}</table>
+    ${s.extremeReasons ? `<h3 style="margin-top:14px">가장 동의한 이유</h3><p>${nl(r.reasonTop || '—')}</p><h3>가장 동의하지 않은 이유</h3><p>${nl(r.reasonBottom || '—')}</p>` : ''}${qa}</div>`;
+  document.body.appendChild(m);
+  m.onclick = e => { if (e.target === m) m.remove(); }; m.querySelector('#x').onclick = () => m.remove();
+}
+function csv(rows) { return rows.map(r => r.map(c => { c = c == null ? '' : String(c); if (/^[=+\-@]/.test(c) && !/^-?\d+(\.\d+)?$/.test(c)) c = "'" + c; return /[",\n\r]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(',')).join('\r\n') + '\r\n'; }
+function pqDAT(s, rs, ids) {
+  const p3 = v => String(v).padStart(3, ' '), p2 = v => String(v).padStart(2, ' ');
+  const vs = s.grid.map(c => c.v), lo = Math.min(...vs), hi = Math.max(...vs);
+  const asc = s.title.replace(/[^\x20-\x7E]/g, '').trim();
+  const title = (/[A-Za-z0-9]{2}/.test(asc) ? asc : 'Q study ' + s.id).slice(0, 68);
+  const l1 = '  0' + p3(rs.length) + p3(s.statements.length) + ' ' + title;
+  const dist = []; for (let v = -6; v <= 6; v++) dist.push(p3((s.grid.find(c => c.v === v) || { n: 0 }).n));
+  const l2 = p3(lo) + p3(hi) + dist.join('');
+  const lines = rs.map((r, i) => ids[i].padEnd(10, ' ') + r.sort.map(p2).join(''));
+  return [l1, l2].concat(lines).join('\r\n') + '\r\n';
+}
+
+/* ---------- Q 요인분석 (주성분 추출 + 배리맥스 회전) ---------- */
+const QFA = (() => {
+  const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+  function corr(a, b) {
+    const ma = mean(a), mb = mean(b); let s = 0, sa = 0, sb = 0;
+    for (let i = 0; i < a.length; i++) { const x = a[i] - ma, y = b[i] - mb; s += x * y; sa += x * x; sb += y * y; }
+    return sa && sb ? s / Math.sqrt(sa * sb) : 0;
+  }
+  function jacobi(A) { // 대칭행렬 고유분해
+    const n = A.length, a = A.map(r => r.slice()), V = a.map((_, i) => a.map((_, j) => (i === j ? 1 : 0)));
+    for (let sweep = 0; sweep < 100; sweep++) {
+      let off = 0; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) off += a[i][j] * a[i][j];
+      if (off < 1e-18) break;
+      for (let p = 0; p < n; p++) for (let q = p + 1; q < n; q++) {
+        if (Math.abs(a[p][q]) < 1e-15) continue;
+        const th = (a[q][q] - a[p][p]) / (2 * a[p][q]);
+        const t = Math.sign(th || 1) / (Math.abs(th) + Math.sqrt(th * th + 1)), c = 1 / Math.sqrt(t * t + 1), s = t * c;
+        for (let k = 0; k < n; k++) { const akp = a[k][p], akq = a[k][q]; a[k][p] = c * akp - s * akq; a[k][q] = s * akp + c * akq; }
+        for (let k = 0; k < n; k++) { const apk = a[p][k], aqk = a[q][k]; a[p][k] = c * apk - s * aqk; a[q][k] = s * apk + c * aqk; }
+        for (let k = 0; k < n; k++) { const vkp = V[k][p], vkq = V[k][q]; V[k][p] = c * vkp - s * vkq; V[k][q] = s * vkp + c * vkq; }
+      }
+    }
+    const vals = a.map((r, i) => r[i]);
+    const idx = vals.map((_, i) => i).sort((x, y) => vals[y] - vals[x]);
+    return { values: idx.map(i => vals[i]), vectors: idx.map(i => V.map(r => r[i])) };
+  }
+  function varimax(L) { // L: n x k, Kaiser 정규화
+    const n = L.length, k = L[0].length; if (k < 2) return L.map(r => r.slice());
+    const h = L.map(r => Math.sqrt(r.reduce((s, x) => s + x * x, 0)) || 1);
+    const A = L.map((r, i) => r.map(x => x / h[i]));
+    for (let it = 0; it < 200; it++) {
+      let moved = 0;
+      for (let p = 0; p < k - 1; p++) for (let q = p + 1; q < k; q++) {
+        let a = 0, b = 0, c = 0, d = 0;
+        for (let i = 0; i < n; i++) { const u = A[i][p] ** 2 - A[i][q] ** 2, v = 2 * A[i][p] * A[i][q]; a += u; b += v; c += u * u - v * v; d += 2 * u * v; }
+        const num = d - 2 * a * b / n, den = c - (a * a - b * b) / n, phi = Math.atan2(num, den) / 4;
+        if (Math.abs(phi) < 1e-7) continue; moved++;
+        const cs = Math.cos(phi), sn = Math.sin(phi);
+        for (let i = 0; i < n; i++) { const x = A[i][p], y = A[i][q]; A[i][p] = cs * x + sn * y; A[i][q] = -sn * x + cs * y; }
+      }
+      if (!moved) break;
+    }
+    return A.map((r, i) => r.map(x => x * h[i]));
+  }
+  function zs(a) { const m = mean(a), sd = Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / a.length) || 1; return a.map(x => (x - m) / sd); }
+
+  // sorts: 응답자 x 진술문 점수, grid: [{v,n}], nf: 유형 수
+  function run(sorts, grid, nf) {
+    const N = sorts.length, S = sorts[0].length;
+    const R = sorts.map(a => sorts.map(b => corr(a, b)));
+    const eig = jacobi(R);
+    const k = Math.max(1, Math.min(nf, N - 1));
+    let L = sorts.map((_, i) => eig.vectors.slice(0, k).map((v, f) => v[i] * Math.sqrt(Math.max(eig.values[f], 0))));
+    L = varimax(L);
+    // 부호 정리: 각 요인의 적재량 합이 양수가 되게
+    for (let f = 0; f < k; f++) { const s = L.reduce((t, r) => t + r[f], 0); if (s < 0) L.forEach(r => (r[f] = -r[f])); }
+    const h2 = L.map(r => r.reduce((s, x) => s + x * x, 0));
+    const crit = 1.96 / Math.sqrt(S), crit01 = 2.58 / Math.sqrt(S);
+    // 정의 응답자: 유의한 양(+)의 적재 + 공통분산의 과반
+    const flag = L.map((r, i) => { let best = -1, bv = 0; r.forEach((x, f) => { if (x > bv) { bv = x; best = f; } }); return best >= 0 && bv > crit && bv * bv > h2[i] / 2 ? best : -1; });
+    const expl = [...Array(k)].map((_, f) => 100 * L.reduce((s, r) => s + r[f] ** 2, 0) / N);
+    const vals = grid.flatMap(c => Array(c.n).fill(c.v)).sort((a, b) => a - b);
+    const facs = [...Array(k)].map((_, f) => {
+      const mem = flag.map((g, i) => (g === f ? i : -1)).filter(i => i >= 0);
+      let z = Array(S).fill(0), arr = Array(S).fill(null);
+      if (mem.length) {
+        const w = mem.map(i => { const a = Math.min(L[i][f], 0.95); return a / (1 - a * a); });
+        const tot = Array(S).fill(0);
+        mem.forEach((i, m) => sorts[i].forEach((x, j) => (tot[j] += w[m] * x)));
+        z = zs(tot);
+        const ord = z.map((x, j) => j).sort((a, b) => z[a] - z[b]);
+        ord.forEach((j, r) => (arr[j] = vals[r]));
+      }
+      const rel = mem.length ? 0.8 * mem.length / (1 + (mem.length - 1) * 0.8) : 0;
+      return { members: mem, z, array: arr, se: Math.sqrt(1 - rel), explained: expl[f] };
+    });
+    const ok = facs.map(F => F.members.length > 0);
+    // 구별 진술문과 합의 진술문
+    const sig = (a, b, j) => { const d = Math.abs(facs[a].z[j] - facs[b].z[j]), se = Math.sqrt(facs[a].se ** 2 + facs[b].se ** 2); return d > 2.58 * se ? 2 : d > 1.96 * se ? 1 : 0; };
+    facs.forEach((F, f) => {
+      F.distinguishing = [];
+      if (!ok[f]) return;
+      const others = facs.map((_, g) => g).filter(g => g !== f && ok[g]);
+      if (!others.length) return;
+      for (let j = 0; j < S; j++) {
+        const lv = others.map(g => sig(f, g, j));
+        if (lv.every(x => x > 0)) F.distinguishing.push({ j, level: Math.min(...lv) === 2 ? '.01' : '.05' });
+      }
+    });
+    const live = facs.map((_, f) => f).filter(f => ok[f]);
+    const consensus = [];
+    if (live.length > 1) for (let j = 0; j < S; j++) { let any = false; for (let a = 0; a < live.length; a++) for (let b = a + 1; b < live.length; b++) if (sig(live[a], live[b], j) === 2) any = true; if (!any) consensus.push(j); }
+    const fcorr = live.map(a => live.map(b => corr(facs[a].z, facs[b].z)));
+    return { N, S, k, eigen: eig.values.slice(0, Math.min(8, N)), loadings: L, h2, flag, crit, crit01, factors: facs, consensus, fcorr, live };
+  }
+  function suggest(sorts, grid) { // 고유값 1 초과, 유형마다 대표 응답자 2명 이상인 후보 중 고유값 낙차가 가장 큰 수(2~4)
+    const N = sorts.length; if (N < 4) return Math.max(1, N - 1);
+    const ev = run(sorts, grid, 1).eigen; let best = 2, br = -1;
+    for (let k = 2; k <= Math.min(4, N - 1); k++) {
+      if (!(ev[k - 1] > 1)) continue;
+      const r = run(sorts, grid, k); if (!r.factors.every(F => F.members.length >= 2)) continue;
+      const ratio = ev[k - 1] / Math.max(ev[k] || 0.01, 0.01); if (ratio > br) { br = ratio; best = k; }
+    }
+    return best;
+  }
+  return { run, suggest, corr };
+})();
+
+/* ---------- 유형 분석 화면 ---------- */
+const TC = ['#1f5fa8', '#c4472f', '#1b7f4d', '#8a4fbf'];
+function anaCard(s, rs, ids) {
+  const enough = rs.length >= 6;
+  return `<div class="card" id="anaCard"><h2>응답자 유형 분석</h2>
+    <p class="small mute">Q 요인분석(주성분 추출 + 배리맥스 회전)으로 비슷하게 분류한 응답자끼리 묶어 유형을 찾고, 유형별 특징, 유형 간 차이점과 공통점, 결론을 정리합니다. ${enough ? '' : '<b style="color:var(--warn)">응답이 6건 이상일 때 분석할 수 있습니다(권장: 유형 수 × 5명 이상).</b>'}</p>
+    <div class="row"><label class="f" style="margin:0;width:200px"><span>유형 수</span><select id="nf" ${enough ? '' : 'disabled'}><option value="0">자동 추천</option><option value="2">2개</option><option value="3">3개</option><option value="4">4개</option></select></label>
+    <button class="pri" id="runAna" style="align-self:flex-end" ${enough ? '' : 'disabled'}>분석하기</button>${DEMO ? '<button id="fakeData" style="align-self:flex-end">예시 응답 30건 넣기 (미리보기 전용)</button>' : ''}</div>
+    <div id="ana" style="margin-top:14px"></div></div>`;
+}
+function bindAnalysis(s, rs, ids) {
+  const fk = document.getElementById('fakeData');
+  if (fk) fk.onclick = () => { const d = mdb(); d.responses[s.id] = (d.responses[s.id] || []).concat(fakeResponses(s, 30)); msave(d); toast('예시 응답 30건을 넣었습니다.'); adminResponses(s.id); };
+  const b = document.getElementById('runAna'); if (!b) return;
+  b.onclick = () => {
+    const sorts = rs.map(r => r.sort.map(Number));
+    let k = +document.getElementById('nf').value || QFA.suggest(sorts, s.grid);
+    k = Math.min(k, rs.length - 1);
+    const res = QFA.run(sorts, s.grid, k);
+    renderAnalysis(s, rs, ids, res, !+document.getElementById('nf').value);
+  };
+}
+function fakeResponses(s, n) { // 미리보기용 가상 응답 (세 가지 관점)
+  const S = s.statements.length, vals = s.grid.flatMap(c => Array(c.n).fill(c.v)).sort((a, b) => a - b);
+  const g = () => Math.sqrt(-2 * Math.log(Math.random() || 1e-9)) * Math.cos(2 * Math.PI * Math.random());
+  const P = [0, 1, 2].map(() => Array.from({ length: S }, g));
+  const pick = (q, i) => q.options[(i + Math.floor(Math.random() * 2)) % q.options.length];
+  return Array.from({ length: n }, (_, i) => {
+    const t = i % 3, z = P[t].map(x => x + 0.8 * g()), o = z.map((x, j) => j).sort((a, b) => z[a] - z[b]), sort = Array(S);
+    o.forEach((j, r) => (sort[j] = vals[r]));
+    const answers = {}; (s.questions || []).forEach(q => { if (q.type === 'choice') answers[q.id] = pick(q, t); else if (q.type === 'number') answers[q.id] = String(20 + t * 10 + Math.floor(Math.random() * 8)); });
+    return { rid: rnd(10), sort, presort: null, reasonTop: ['현실에서 직접 느낀 부분이라서', '가장 중요한 가치라고 생각해서', '주변에서 많이 보아서'][t], reasonBottom: ['실제와 다르다고 느껴서', '근거가 부족하다고 생각해서', '나와는 상관없다고 느껴서'][t], answers, durationSec: 600 + Math.floor(Math.random() * 600), submitted: new Date().toISOString() };
+  });
+}
+function renderAnalysis(s, rs, ids, R, auto) {
+  const st = j => (isImg(s, j) ? imgTag(s, j, 200, 'tthumb', true) : '') + `<b>#${j + 1}</b> ${esc(s.statements[j])}`;
+  const stT = j => `#${j + 1} ${s.statements[j]}`;
+  const vs = s.grid.map(c => c.v), hi = Math.max(...vs), lo = Math.min(...vs);
+  const live = R.live, F = R.factors, name = f => `유형 ${f + 1}`;
+  const badge = f => `<span class="pill" style="background:${TC[f]};color:#fff">${name(f)}</span>`;
+  const assigned = R.flag.filter(x => x >= 0).length;
+  const sc = v => `<b style="color:${v > 0 ? 'var(--pos)' : v < 0 ? 'var(--neg)' : 'var(--mute)'}">${sgn(v)}</b>`;
+  const topOf = (f, dir) => s.statements.map((_, j) => j).filter(j => dir > 0 ? F[f].array[j] >= hi - 1 : F[f].array[j] <= lo + 1).sort((a, b) => dir * (F[f].z[b] - F[f].z[a])).slice(0, 5);
+  const othersAvg = (f, j) => { const o = live.filter(g => g !== f); return o.length ? o.reduce((t, g) => t + F[g].array[j], 0) / o.length : 0; };
+  const demo = f => (s.questions || []).filter(q => q.type === 'choice' || q.type === 'multi' || q.type === 'number').map(q => {
+    const mem = F[f].members.map(i => (rs[i].answers || {})[q.id]).filter(a => a != null && a !== '' && !(Array.isArray(a) && !a.length));
+    if (!mem.length) return '';
+    if (q.type === 'number') { const nums = mem.map(Number).filter(x => !isNaN(x)); return nums.length ? `<li>${esc(q.label)}: 평균 ${(nums.reduce((a, b) => a + b, 0) / nums.length).toFixed(1)}</li>` : ''; }
+    const cnt = {}; mem.flat().forEach(a => (cnt[a] = (cnt[a] || 0) + 1));
+    return `<li>${esc(q.label)}: ${Object.entries(cnt).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${esc(k)} ${v}명`).join(', ')}</li>`;
+  }).join('');
+  const quotes = (f, key) => [...new Set(F[f].members.map(i => String(rs[i][key] || '').trim()).filter(Boolean))].slice(0, 3).map(x => `<li>“${esc(String(x).slice(0, 200))}”</li>`).join('');
+  const summary = f => {
+    const P = topOf(f, 1).slice(0, 2), N = topOf(f, -1).slice(0, 2);
+    const D = F[f].distinguishing.slice().sort((a, b) => Math.abs(F[f].array[b.j] - othersAvg(f, b.j)) - Math.abs(F[f].array[a.j] - othersAvg(f, a.j))).slice(0, 2);
+    let t = `${name(f)}은 응답자 ${F[f].members.length}명이 대표하며 전체 분산의 ${F[f].explained.toFixed(1)}%를 설명합니다. 이 유형은 ${P.map(j => `“${s.statements[j]}”(${sgn(F[f].array[j])})`).join(', ')}에 가장 강하게 동의하고, ${N.map(j => `“${s.statements[j]}”(${sgn(F[f].array[j])})`).join(', ')}에는 가장 강하게 반대합니다.`;
+    if (D.length) t += ` 다른 유형과 뚜렷하게 구별되는 점은 ${D.map(d => { const o = othersAvg(f, d.j); return `“${s.statements[d.j]}”에 ${F[f].array[d.j] > o ? '더 동의한다' : '덜 동의한다'}(${sgn(F[f].array[d.j])}, 다른 유형 평균 ${o.toFixed(1)})`; }).join('는 것과 ')}는 것입니다.`;
+    return t;
+  };
+  // 유형 간 차이점
+  const pairs = []; for (let a = 0; a < live.length; a++) for (let b = a + 1; b < live.length; b++) pairs.push([live[a], live[b]]);
+  const pairDiff = ([a, b]) => s.statements.map((_, j) => j).sort((x, y) => Math.abs(F[b].array[y] - F[a].array[y]) - Math.abs(F[b].array[x] - F[a].array[x])).slice(0, 4);
+  const spread = j => { const v = live.map(f => F[f].array[j]); return Math.max(...v) - Math.min(...v); };
+  const divisive = s.statements.map((_, j) => j).sort((a, b) => spread(b) - spread(a)).slice(0, 3);
+  const consMean = j => live.reduce((t, f) => t + F[f].array[j], 0) / live.length;
+  const cAgree = R.consensus.filter(j => consMean(j) >= 1.5), cDis = R.consensus.filter(j => consMean(j) <= -1.5), cNeu = R.consensus.filter(j => Math.abs(consMean(j)) < 1.5);
+  const unassigned = R.N - assigned;
+  const concl = (() => {
+    let t = `응답자 ${R.N}명의 Q분류를 분석한 결과, ${live.length}개의 관점(유형)이 나타났고 ${assigned}명이 이 중 한 유형에 뚜렷하게 속했습니다. 유형별로 요약하면 다음과 같습니다. `;
+    t += live.map(f => { const P = topOf(f, 1)[0], N = topOf(f, -1)[0]; return `${name(f)}(${F[f].members.length}명)은 “${s.statements[P]}”를 가장 중시하고 “${s.statements[N]}”에 가장 반대하는 관점입니다.`; }).join(' ');
+    if (cAgree.length || cDis.length) t += ` 모든 유형은 ${cAgree.length ? cAgree.slice(0, 2).map(j => `“${s.statements[j]}”`).join(', ') + '에 함께 동의' : ''}${cAgree.length && cDis.length ? '하고, ' : ''}${cDis.length ? cDis.slice(0, 2).map(j => `“${s.statements[j]}”`).join(', ') + '에 함께 반대' : ''}한다는 공통점이 있습니다.`;
+    else if (R.consensus.length) t += ` 유형 간 점수 차이가 작은 합의 진술문은 ${R.consensus.length}개로, 주로 중립에 가까운 진술문이었습니다.`;
+    t += ` 반면 유형 간 견해가 가장 크게 엇갈린 진술문은 ${divisive.slice(0, 2).map(j => `“${s.statements[j]}”`).join(', ')}였습니다.`;
+    if (unassigned) t += ` 나머지 ${unassigned}명은 둘 이상의 유형에 걸쳐 있거나 어느 유형과도 뚜렷하게 맞지 않아 유형 점수 계산에서 제외했습니다.`;
+    t += ' 유형의 이름과 최종 해석은 진술문의 맥락, 응답자가 쓴 이유, 사후 면담 자료를 함께 검토해 연구자가 확정하는 것이 Q방법론의 원칙입니다.';
+    return t;
+  })();
+  const fArrTable = `<div class="scroll"><table class="tbl" style="min-width:${380 + live.length * 70}px"><thead><tr><th>진술문</th>${live.map(f => `<th style="text-align:right">${name(f)}</th>`).join('')}</tr></thead><tbody>
+    ${s.statements.map((_, j) => `<tr><td>${st(j)}${R.consensus.includes(j) ? ' <span class="pill">합의</span>' : ''}</td>${live.map(f => `<td class="n">${sc(F[f].array[j])}${F[f].distinguishing.some(d => d.j === j) ? ' *' : ''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    <p class="tiny mute">* 그 유형을 다른 모든 유형과 통계적으로 구별하는 진술문(p&lt;.05)</p>`;
+  const html = `<div id="report">
+    <div class="card" style="background:var(--bg)"><h2>분석 개요</h2>
+      <p>응답자 ${R.N}명, 진술문 ${R.S}개를 분석해 <b>${live.length}개 유형</b>${auto ? '(자동 추천)' : ''}을 찾았습니다. ${assigned}명이 유형에 배정되었고, 유형들이 전체 분산의 ${live.reduce((t, f) => t + F[f].explained, 0).toFixed(1)}%를 설명합니다.</p>
+      <div class="row" style="gap:6px">${live.map(f => `${badge(f)} <span class="small">${F[f].members.length}명 · ${F[f].explained.toFixed(1)}%</span>`).join(' ')}</div>
+      <p class="tiny mute" style="margin-top:8px">대표 응답자 기준: 적재량이 유의(p&lt;.05, ${R.crit.toFixed(2)} 초과)하고 공통분산의 절반 이상을 그 유형에서 설명하는 경우. 유형 점수는 대표 응답자의 적재량 가중 평균을 분포표 모양에 맞춰 배치한 값입니다. 고유값: ${R.eigen.slice(0, 6).map(x => x.toFixed(2)).join(', ')}</p></div>
+    ${live.length < R.k ? `<p class="small" style="color:var(--warn)">대표 응답자가 없는 유형이 있어 ${live.length}개 유형만 보여 줍니다. 유형 수를 줄여 다시 분석해 보세요.</p>` : ''}
+    ${live.map(f => `<div class="card" style="border-top:5px solid ${TC[f]}"><div class="row"><h2 style="margin:0;color:${TC[f]}">${name(f)}</h2><span class="small mute">대표 응답자 ${F[f].members.length}명 · 설명 분산 ${F[f].explained.toFixed(1)}%</span></div>
+      <p style="margin-top:10px">${esc(summary(f))}</p>
+      <div class="grid2"><div><h3>가장 동의한 진술문</h3><ul class="small">${topOf(f, 1).map(j => `<li>${sc(F[f].array[j])} ${st(j)}</li>`).join('')}</ul></div>
+      <div><h3>가장 반대한 진술문</h3><ul class="small">${topOf(f, -1).map(j => `<li>${sc(F[f].array[j])} ${st(j)}</li>`).join('')}</ul></div></div>
+      ${F[f].distinguishing.length ? `<h3>이 유형만의 특징 (구별 진술문)</h3><ul class="small">
+        ${F[f].distinguishing.slice().sort((a, b) => Math.abs(F[f].array[b.j] - othersAvg(f, b.j)) - Math.abs(F[f].array[a.j] - othersAvg(f, a.j))).slice(0, 8).map(d => `<li>${F[f].array[d.j] > othersAvg(f, d.j) ? '▲ 더 동의' : '▼ 덜 동의'} · ${st(d.j)}<br><span class="mute">이 유형 ${sc(F[f].array[d.j])} · 다른 유형 ${live.filter(g => g !== f).map(g => `${name(g)} ${sgn(F[g].array[d.j])}`).join(', ')}</span></li>`).join('')}</ul>` : ''}
+      <div class="grid2" style="margin-top:8px"><div><h3>대표 응답자</h3><p class="small">${F[f].members.map(i => `${ids[i]} (${R.loadings[i][f].toFixed(2)})`).join(', ')}</p>${demo(f) ? `<h3>대표 응답자 정보</h3><ul class="small">${demo(f)}</ul>` : ''}</div>
+      <div>${quotes(f, 'reasonTop') ? `<h3>가장 동의한 이유 (응답자 글)</h3><ul class="small">${quotes(f, 'reasonTop')}</ul>` : ''}${quotes(f, 'reasonBottom') ? `<h3>가장 반대한 이유 (응답자 글)</h3><ul class="small">${quotes(f, 'reasonBottom')}</ul>` : ''}</div></div></div>`).join('')}
+    ${live.length > 1 ? `<div class="card"><h2>유형 간 차이점</h2>
+      <p>유형 간 견해가 가장 크게 엇갈린 진술문은 ${divisive.map(j => `“${esc(s.statements[j])}”(${live.map(f => `${name(f)} ${sgn(F[f].array[j])}`).join(', ')})`).join(', ')}입니다.</p>
+      ${pairs.map(([a, b]) => `<h3>${badge(a)} vs ${badge(b)} <span class="small mute">유형 점수 상관 ${R.fcorr[live.indexOf(a)][live.indexOf(b)].toFixed(2)}</span></h3><ul class="small">${pairDiff([a, b]).map(j => `<li>${st(j)}: ${name(a)} ${sc(F[a].array[j])}, ${name(b)} ${sc(F[b].array[j])}</li>`).join('')}</ul>`).join('')}
+      <p class="tiny mute">유형 점수 상관이 0.5 이상이면 두 유형이 꽤 비슷한 관점이라는 뜻이니, 유형 수를 줄여 다시 분석해 보는 것도 좋습니다.</p></div>
+    <div class="card"><h2>유형 간 공통점</h2>
+      ${R.consensus.length ? `<p>모든 유형이 비슷한 점수를 준 합의 진술문은 ${R.consensus.length}개입니다.</p>
+      ${cAgree.length ? `<h3>함께 동의</h3><ul class="small">${cAgree.map(j => `<li>${st(j)} (${live.map(f => sgn(F[f].array[j])).join(' / ')})</li>`).join('')}</ul>` : ''}
+      ${cDis.length ? `<h3>함께 반대</h3><ul class="small">${cDis.map(j => `<li>${st(j)} (${live.map(f => sgn(F[f].array[j])).join(' / ')})</li>`).join('')}</ul>` : ''}
+      ${cNeu.length ? `<h3>함께 중립에 가까움</h3><ul class="small">${cNeu.map(j => `<li>${st(j)} (${live.map(f => sgn(F[f].array[j])).join(' / ')})</li>`).join('')}</ul>` : ''}` : '<p>모든 유형이 통계적으로 같은 점수를 준 합의 진술문은 없습니다. 유형들의 관점이 전반적으로 뚜렷하게 다르다는 뜻입니다.</p>'}</div>` : ''}
+    <div class="card" style="border-left:5px solid var(--acc)"><h2>결론</h2><p>${esc(concl)}</p></div>
+    <div id="aiOut"></div>
+    <details class="card"><summary><b>유형별 점수 전체 (요인배열)</b></summary><div style="margin-top:10px">${fArrTable}</div></details>
+    <details class="card"><summary><b>응답자별 요인적재량</b></summary><div class="scroll" style="margin-top:10px"><table class="tbl" style="min-width:${200 + R.k * 80}px"><thead><tr><th>응답자</th>${F.map((_, f) => `<th style="text-align:right">${name(f)}</th>`).join('')}<th style="text-align:right">h²</th><th>배정</th></tr></thead><tbody>
+      ${R.loadings.map((r, i) => `<tr><td>${ids[i]}</td>${r.map((x, f) => `<td class="n" style="${R.flag[i] === f ? 'font-weight:800;color:' + TC[f] : ''}">${x.toFixed(2)}</td>`).join('')}<td class="n">${R.h2[i].toFixed(2)}</td><td>${R.flag[i] >= 0 ? name(R.flag[i]) : '—'}</td></tr>`).join('')}</tbody></table></div></details>
+  </div>
+  <div class="card" id="aiCard" style="border:2px dashed var(--acc)"><h2>&#129302; AI 상세 해석 (Claude)</h2>
+    <p class="small mute">위 통계 결과(유형별 점수, 구별·합의 진술문, 응답자가 쓴 이유, 응답자 정보${s.images.some(Boolean) ? ', 사진' : ''})를 Claude에게 보내 <b>유형별 특징을 자세히 해석</b>하고, <b>유형 간 차이점·공통점</b>을 비교한 뒤, 이 모든 분석을 바탕으로 <b>최종 결론</b>(연구 요약, 함의, 제언, 한계, 후속 연구)까지 논문 문체로 써 받습니다. 단계마다 30초~1분쯤 걸립니다. 결과는 위 보고서에 이어 붙고 "보고서 글 복사"에도 함께 들어갑니다.</p>
+    <div id="aiKeyBox"></div>
+    <div class="row" style="margin-top:8px"><button class="pri" id="aiRun" disabled>AI 상세 해석 + 최종 결론 받기</button><button id="aiConc" disabled title="이미 받은 해석을 바탕으로 최종 결론만 새로 씁니다">최종 결론만 다시 쓰기</button><span class="small mute" id="aiMsg"></span></div></div>
+  <div class="row"><button id="anaCopy">보고서 글 복사</button><button id="anaCsv">분석 결과 CSV</button><button id="anaAI">AI 해석 요청문 복사</button></div>
+  <textarea id="anaTxt" rows="6" style="margin-top:8px;display:none" readonly></textarea>`;
+  const box = document.getElementById('ana'); box.innerHTML = html;
+  const copyOut = async (text, msg) => { const ta = document.getElementById('anaTxt'); try { await navigator.clipboard.writeText(text); toast(msg); ta.style.display = 'none'; } catch (e) { ta.style.display = 'block'; ta.value = text; ta.select(); toast('아래 글을 전체 선택해 복사해 주세요.'); } };
+  /* ---- AI 상세 해석 ---- */
+  const aiData = () => {
+    let t = `연구 제목: ${s.title}\n분류 조건(응답자가 카드를 분류할 때 본 질문): ${s.condition}\n점수 범위: ${lo}(${s.leftLabel || '가장 동의하지 않음'}) ~ +${hi}(${s.rightLabel || '가장 동의함'})\n응답자 ${R.N}명, 문항 ${R.S}개, 추출 유형 ${live.length}개, 유형에 배정된 응답자 ${assigned}명\n`;
+    t += `\n[문항 목록과 유형별 점수 (요인배열)]\n번호\t문항\t${live.map(name).join('\t')}\n`;
+    s.statements.forEach((x, j) => (t += `#${j + 1}\t${isImg(s, j) ? '[사진] ' + (s.caps[j] || '설명 없음') : x}\t${live.map(f => sgn(F[f].array[j])).join('\t')}\n`));
+    live.forEach(f => {
+      t += `\n[${name(f)}] 대표 응답자 ${F[f].members.length}명, 설명 분산 ${F[f].explained.toFixed(1)}%\n`;
+      t += `구별 문항(이 유형을 다른 모든 유형과 통계적으로 구별, p<.05): ${F[f].distinguishing.map(d => `#${d.j + 1}(${sgn(F[f].array[d.j])}, 다른 유형 ${live.filter(g => g !== f).map(g => sgn(F[g].array[d.j])).join('/')})`).join(', ') || '없음'}\n`;
+      const dm = demo(f).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); if (dm) t += `대표 응답자 정보: ${dm}\n`;
+      const qa = F[f].members.map(i => rs[i].reasonTop).filter(Boolean).slice(0, 8), qb = F[f].members.map(i => rs[i].reasonBottom).filter(Boolean).slice(0, 8);
+      if (qa.length) t += `가장 동의한 이유(응답자 글): ${qa.map(x => String(x).slice(0, 300)).join(' / ')}\n`;
+      if (qb.length) t += `가장 반대한 이유(응답자 글): ${qb.map(x => String(x).slice(0, 300)).join(' / ')}\n`;
+    });
+    t += `\n합의 문항(모든 유형이 통계적으로 비슷하게 배치): ${R.consensus.map(j => '#' + (j + 1)).join(', ') || '없음'}\n`;
+    t += `유형 점수 간 상관: ${pairs.map(([a, b]) => `${name(a)}-${name(b)} ${R.fcorr[live.indexOf(a)][live.indexOf(b)].toFixed(2)}`).join(', ') || '없음'}\n`;
+    return t;
+  };
+  const imgIdx = s.statements.map((_, j) => j).filter(j => isImg(s, j));
+  const imgUrls = imgIdx.map(j => imgURL(s.images[j], 400));
+  const imgNote = imgIdx.length ? `\n첨부한 사진들은 순서대로 ${imgIdx.map(j => '#' + (j + 1)).join(', ')}번 문항의 사진입니다. 사진의 내용(장면, 분위기, 색감, 대상)을 해석에 활용하세요.` : '';
+  const AI_SYS = '당신은 Q방법론 연구를 오래 해 온 연구자입니다. 주어진 요인분석 결과만 근거로, 한국어 학술 연구 보고서 문체(~다 체)로 깊이 있게 해석합니다. 주장마다 근거가 된 문항 번호와 점수를 괄호로 밝힙니다. 예: (#12, +4). 데이터에 없는 사실은 지어내지 않고, 추론일 때는 추론이라고 밝힙니다. 마크다운 제목(##, ###), 글머리표(-), 굵게(**)만 사용하고 표는 쓰지 않습니다.';
+  const md2html = md => {
+    const inline = x => esc(x).split('**').map((p, i) => i % 2 ? '<b>' + p + '</b>' : p).join('');
+    let out = '', list = false;
+    md.split('\n').forEach(line => {
+      const l = line.trim();
+      const isLi = /^[-*•]\s+/.test(l) || /^\d+[.)]\s+/.test(l);
+      if (list && !isLi) { out += '</ul>'; list = false; }
+      if (!l) return;
+      const h = l.match(/^(#{1,4})\s+(.*)$/);
+      if (h) { const n = Math.min(4, h[1].length + 1); out += `<h${n}>${inline(h[2])}</h${n}>`; return; }
+      if (isLi) { if (!list) { out += '<ul>'; list = true; } out += '<li>' + inline(l.replace(/^([-*•]|\d+[.)])\s+/, '')) + '</li>'; return; }
+      out += '<p>' + inline(l) + '</p>';
+    });
+    if (list) out += '</ul>';
+    return out;
+  };
+  const aiBox = document.getElementById('aiKeyBox'), aiRun = document.getElementById('aiRun'), aiMsg = document.getElementById('aiMsg');
+  const drawKey = st => {
+    aiRun.disabled = !st.hasKey;
+    aiBox.innerHTML = st.hasKey
+      ? `<p class="small">Claude API 키 저장됨 (끝자리 ${esc(st.tail)}) · 모델 ${esc(st.model)} <button class="ghost" id="aiKeyChg" style="min-height:32px">키 바꾸기</button></p>`
+      : `<p class="small">처음 한 번 <b>Claude API 키</b>를 저장해야 합니다. console.anthropic.com 에 로그인해 API Keys 메뉴에서 만들 수 있고, 사용한 만큼 Anthropic 계정에 요금이 청구됩니다. 키는 구글 서버(이 앱의 스크립트 속성)에만 저장되고 화면에는 다시 보이지 않습니다.</p>
+         <div class="row"><input type="password" id="aiKey" placeholder="sk-ant-..." autocomplete="off" style="flex:1;min-width:200px"><button id="aiKeySave">키 저장</button></div>`;
+    const chg = document.getElementById('aiKeyChg'); if (chg) chg.onclick = () => drawKey({ hasKey: false });
+    const sv = document.getElementById('aiKeySave');
+    if (sv) sv.onclick = async () => { sv.disabled = true; try { drawKey(await adminCall('setAiKey', document.getElementById('aiKey').value)); toast('API 키를 저장했습니다.'); } catch (e) { sv.disabled = false; if (e.message !== 'AUTH') toast(e.message); } };
+  };
+  if (DEMO) { aiBox.innerHTML = '<p class="small mute">미리보기에서는 AI 해석을 쓸 수 없습니다. 실제 설치 후 사용해 주세요.</p>'; }
+  else adminCall('aiStatus').then(drawKey).catch(e => { aiBox.innerHTML = `<p class="small" style="color:var(--neg)">${esc(e.message)}</p>`; });
+  const aiConc = document.getElementById('aiConc');
+  let aiDone = [], concSec = null;
+  const concJob = data => ({ title: '최종 결론', color: 'var(--pos)', conc: true, prompt: `${data}\n\n[앞 단계에서 작성한 AI 해석]\n${aiDone.map(x => '=== ' + x.title + ' ===\n' + x.text).join('\n\n')}\n\n위 통계 결과와 앞 단계의 해석을 모두 종합해, 이 Q방법론 연구 논문의 마지막 장인 \"결론\"을 자세히 써 주세요. 앞 해석을 그대로 반복하지 말고 한 단계 높은 수준에서 종합하세요. 각 절은 2~4문단의 완성된 글로 쓰고, 근거 문항 번호와 점수를 계속 밝히세요. 다음 순서로 쓰세요.\n## 결론\n### 연구 요약\n연구 목적, 분류 조건, 참여자 수, 문항 수, 분석 방법(요인분석으로 ${live.length}개 유형 도출)과 핵심 결과를 요약\n### 유형별 종합 해석\n유형마다 굵은 글씨로 유형 이름을 먼저 쓰고, 그 유형의 정체성과 핵심 가치를 종합\n### 유형 간 관계와 전체 지형\n유형들이 어떤 축에서 갈리고 어디서 만나는지, 합의 문항이 보여 주는 공통 기반\n### 연구의 이론적 함의\n### 실천적 함의와 제언\n각 유형의 특성에 맞춘 구체적인 제언을 유형별로\n### 연구의 한계\nQ방법론의 일반화 한계, 참여자 구성, 문항 표본 등 이 데이터에서 실제로 보이는 한계\n### 후속 연구 제언\n### 맺음말\n연구 전체를 한 문단으로 마무리` });
+  const runJob = async (jb, sec) => {
+    sec.className = 'card aisec'; sec.style.borderTopColor = jb.color;
+    sec.innerHTML = `<p class="small mute">${esc(jb.title)} 작성 중…</p>`;
+    try {
+      const r = await adminCall('aiInterpret', AI_SYS, jb.prompt, jb.conc ? [] : imgUrls);
+      sec.innerHTML = `<div class="tiny mute">AI ${jb.conc ? '최종 결론' : '해석'} (${esc(r.model)}) · 연구자가 검토해 확정해야 합니다</div><div class="aiout">${md2html(r.text)}</div>${r.stop === 'max_tokens' ? '<p class="tiny" style="color:var(--warn)">길이 제한으로 끝부분이 잘렸습니다.</p>' : ''}`;
+      return r.text;
+    } catch (e) {
+      if (e.message === 'AUTH') throw e;
+      sec.innerHTML = `<p class="small" style="color:var(--neg)">${esc(jb.title)}: ${esc(e.message)}</p>`;
+      return null;
+    }
+  };
+  aiConc.onclick = async () => {
+    if (!aiDone.length) return;
+    aiRun.disabled = aiConc.disabled = true;
+    aiMsg.textContent = '최종 결론 작성 중… (1분쯤)';
+    if (!concSec) { concSec = document.createElement('div'); document.getElementById('aiOut').appendChild(concSec); }
+    let t = null; try { t = await runJob(concJob(aiData()), concSec); } catch (e) { return; }
+    aiMsg.textContent = t ? '최종 결론을 새로 썼습니다.' : '최종 결론을 받지 못했습니다. 다시 시도해 주세요.';
+    aiRun.disabled = aiConc.disabled = false;
+    concSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  aiRun.onclick = async () => {
+    aiRun.disabled = aiConc.disabled = true;
+    const out = document.getElementById('aiOut');
+    out.innerHTML = ''; aiDone = []; concSec = null;
+    const data = aiData();
+    const jobs = live.map(f => ({ title: `${name(f)} 상세 해석`, color: TC[f], prompt: `${data}${imgNote}\n\n위 결과 중 [${name(f)}]을 자세히 해석해 주세요. 다음 순서로 쓰세요.\n## ${name(f)}: (이 관점을 잘 드러내는 짧은 이름)\n### 한 줄 요약\n### 핵심 관점\n가장 동의한 문항(+${hi}, +${hi - 1})과 가장 반대한 문항(${lo}, ${lo + 1})을 묶어서 이 유형이 무엇을 중시하고 무엇을 거부하는지 3~4문단으로 해석\n### 이 유형만의 특징\n구별 문항을 근거로 다른 유형과 무엇이 다른지\n### 중립에 둔 문항의 의미\n### 응답자의 목소리\n응답자가 쓴 이유와 응답자 정보가 있으면 해석에 연결\n### 이 유형을 한 문장으로 정의하면` }));
+    if (live.length > 1) jobs.push({ title: '유형 간 차이점과 공통점', color: 'var(--acc)', prompt: `${data}${imgNote}\n\n위 결과로 유형들을 서로 비교해 주세요. 다음 순서로 쓰세요.\n## 유형 간 비교\n### 유형별 이름과 한 줄 정의\n### 두 유형씩 비교\n가능한 모든 쌍(${pairs.map(([a, b]) => name(a) + ' vs ' + name(b)).join(', ')})에 대해 각각 ### 소제목을 달고, 점수 차이가 가장 큰 문항들을 근거로 관점이 어떻게 갈리는지 2문단 이상 설명\n### 모든 유형의 공통점\n합의 문항과 비슷한 점수의 문항을 근거로\n### 가장 크게 엇갈린 쟁점\n### 비교에서 드러난 전체 구조\n유형들이 어떤 축(예: 가치, 태도)에서 갈라지는지 2문단으로 정리` });
+    const total = jobs.length + 1;
+    let ok = 0;
+    try {
+      for (let k = 0; k < jobs.length; k++) {
+        const jb = jobs[k];
+        aiMsg.textContent = `${k + 1} / ${total} · ${jb.title} 작성 중… (30초~1분)`;
+        const sec = document.createElement('div'); out.appendChild(sec);
+        const t = await runJob(jb, sec);
+        if (t) { ok++; aiDone.push({ title: jb.title, text: t }); }
+      }
+      if (aiDone.length) {
+        aiMsg.textContent = `${total} / ${total} · 최종 결론 작성 중… (1분쯤)`;
+        concSec = document.createElement('div'); out.appendChild(concSec);
+        if (await runJob(concJob(data), concSec)) ok++;
+      }
+    } catch (e) { return; }
+    aiMsg.textContent = ok === total ? 'AI 해석과 최종 결론을 모두 받았습니다. 위 보고서 아래쪽에 붙었습니다.' : `${total}개 중 ${ok}개를 받았습니다.`;
+    aiRun.disabled = false; aiRun.textContent = 'AI 해석 + 최종 결론 다시 받기';
+    aiConc.disabled = !aiDone.length;
+    out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  document.getElementById('anaCopy').onclick = () => copyOut(document.getElementById('report').innerText, '보고서 글을 복사했습니다. 한글·워드에 붙여 넣으세요.');
+  document.getElementById('anaCsv').onclick = () => {
+    const rows = [['진술문번호', '진술문'].concat(F.flatMap((_, f) => [name(f) + ' 점수', name(f) + ' z']), ['합의'])];
+    s.statements.forEach((t, j) => rows.push([j + 1, t].concat(F.flatMap(Fx => [Fx.array[j] == null ? '' : Fx.array[j], Fx.z[j].toFixed(3)]), [R.consensus.includes(j) ? 'Y' : ''])));
+    rows.push([]); rows.push(['응답자'].concat(F.map((_, f) => name(f) + ' 적재량'), ['h2', '배정']));
+    R.loadings.forEach((r, i) => rows.push([ids[i]].concat(r.map(x => x.toFixed(3)), [R.h2[i].toFixed(3), R.flag[i] >= 0 ? name(R.flag[i]) : ''])));
+    downloadText('﻿' + csv(rows), (s.title.replace(/[\\/:*?"<>|]/g, '').slice(0, 40) || 'qsort') + '_유형분석.csv', 'text/csv');
+  };
+  document.getElementById('anaAI').onclick = () => {
+    let t = `다음은 Q방법론 연구 "${s.title}"의 요인분석 결과입니다. 분류 조건: "${s.condition}". 각 유형의 이름을 제안하고, 유형별 관점을 연구 보고서 문체로 해석하고, 유형 간 차이점과 공통점, 결론과 연구의 함의를 한국어로 써 주세요. 점수는 ${lo}(가장 비동의)부터 +${hi}(가장 동의)까지입니다.\n\n[유형별 점수]\n번호\t진술문\t${live.map(name).join('\t')}\n`;
+    s.statements.forEach((x, j) => (t += `${j + 1}\t${x}\t${live.map(f => sgn(F[f].array[j])).join('\t')}\n`));
+    live.forEach(f => { t += `\n[${name(f)}] 대표 응답자 ${F[f].members.length}명, 설명 분산 ${F[f].explained.toFixed(1)}%\n구별 진술문: ${F[f].distinguishing.map(d => '#' + (d.j + 1)).join(', ') || '없음'}\n`; const qa = F[f].members.map(i => rs[i].reasonTop).filter(Boolean).slice(0, 5), qb = F[f].members.map(i => rs[i].reasonBottom).filter(Boolean).slice(0, 5); if (qa.length) t += `가장 동의한 이유: ${qa.join(' / ')}\n`; if (qb.length) t += `가장 반대한 이유: ${qb.join(' / ')}\n`; });
+    t += `\n합의 진술문: ${R.consensus.map(j => '#' + (j + 1)).join(', ') || '없음'}\n`;
+    copyOut(t, 'AI 해석 요청문을 복사했습니다. Claude 같은 AI에 붙여 넣으면 더 자세한 해석을 받을 수 있습니다.');
+  };
+  box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ================= 시작 ================= */
+function boot() {
+  if (DEMO) {
+    const bar = document.getElementById('demo');
+    const mode = () => (location.hash === '#respondent' ? 'r' : 'a');
+    const draw = () => { bar.className = 'demo'; bar.innerHTML = `<span>미리보기 (데이터는 이 브라우저에만 저장)</span><button data-m="a" class="${mode() === 'a' ? 'on' : ''}">연구자 화면</button><button data-m="r" class="${mode() === 'r' ? 'on' : ''}">응답자 화면 (예시 설문)</button>`;
+      bar.querySelectorAll('button').forEach(b => b.onclick = () => { location.hash = b.dataset.m === 'r' ? 'respondent' : 'researcher'; }); };
+    const run = () => { draw(); if (mode() === 'r') { const d = mdb(); const s = d.studies.find(x => x.status === 'open') || d.studies[0]; s ? startRespondent(s.id) : ($app.innerHTML = '<div class="wrap"><div class="card">열린 설문이 없습니다. 연구자 화면에서 만들어 보세요.</div></div>'); } else startAdmin(); };
+    window.addEventListener('hashchange', run); run(); return;
+  }
+  if (BOOT.studyId) startRespondent(BOOT.studyId);
+  else if (BOOT.admin) startAdmin();
+  else $app.innerHTML = '<div class="wrap"><div class="card"><h2>Q 분류 설문</h2><p>설문 링크나 QR 코드로 접속해 주세요.</p></div></div>';
+}
+boot();
+}
+</script>
+</body>
+</html>
